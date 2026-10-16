@@ -1,6 +1,6 @@
 # Phase 0 architecture proposal
 
-Status: proposed, awaiting founder approval. No application code exists yet.
+Implementation status: Phase 0 approved and Phases 1–7 authorized in one run. Foundations and Phase 2 auth/business management are now implemented; see per-phase reports for verification. The detailed proposal below is historical where superseded by DECISIONS.md: launch is Docker on one VPS, public throttles are in-process with one worker, and no completed draft replay is retained. Auth entry points use `/api/v1/auth/*`, while every `/api/v1/admin/*` route requires full 2FA.
 Updated: 2026-10-16. Scope: SPEC.md, including the requested Groq development adapter.
 
 ## System and boundaries

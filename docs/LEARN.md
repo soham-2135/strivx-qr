@@ -2,6 +2,8 @@
 
 Phase 1 update: the foundations are implemented. Health means the process can answer; readiness additionally opens PostgreSQL. A lockfile records exact installed versions. The phase verifier captures real command output, stopping on a failure. Later-phase behavior is still described as proposed until its own report records verification.
 
+Phase 2: a password challenge is a restricted session, not dashboard access. Completing TOTP rotates the cookie into a full session. The browser also sends a CSRF token for changes. Failed sign-ins are recorded persistently even though the request is denied. Business destinations require manual verification; the server validates syntax without visiting a potentially hostile URL.
+
 This is a proposed design, not working application code.
 
 **Provider adapter:** the application asks for review drafts through one agreed interface. Groq, Anthropic and the fake test provider translate that request into their own formats. Changing a provider changes configuration and an adapter, without rewriting customer routes or business rules.

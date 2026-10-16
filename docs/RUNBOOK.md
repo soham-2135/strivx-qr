@@ -2,6 +2,8 @@
 
 ## Implementation update
 
+Phase 2 bootstrap: after migrations, run `docker compose exec backend .venv/bin/python -m app.cli seed-categories`, then `docker compose exec backend .venv/bin/python -m app.cli create-admin`. The second command prompts for email/password without printing the password. First sign-in at `/admin` requires an authenticator: add the displayed setup key and verify the current six-digit code. Keep the VPS clock synchronized. No registration endpoint/default account exists. Reset another account's 2FA via Team accounts; it revokes all their sessions. Protect backed-up TOTP_ENCRYPTION_KEY separately from the database.
+
 The planning text below is historical Phase 0 context. Phase 1 now supplies code, lockfiles, compose and `scripts/verify.ps1 -Phase N`; see each PHASE_N_REPORT and `reports/phase-N.txt` for actual evidence. Install Python 3.12/uv and Node >=22.12. Run `uv sync --project backend --frozen` and `npm ci` from frontend. Generate private `.env` values from `.env.example` (32+ random session-secret characters and a Fernet encryption key); set POSTGRES_PASSWORD and DATABASE_URL. No real credentials are distributed.
 
 Local start: `docker compose up -d --build`, then `docker compose exec backend .venv/bin/alembic upgrade head` as the explicit migration step. Frontend binds only `127.0.0.1:18080`; place a VPS TLS proxy in front before production. PostgreSQL development port binds loopback only. Backend uses exactly one worker. Set TRUSTED_PROXIES explicitly when deploying; never trust arbitrary forwarding headers.

@@ -49,6 +49,8 @@ jobs:
           npm test
           npm run build
           npm audit --audit-level=high
+          npx playwright install --with-deps chromium
+          npm run e2e
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

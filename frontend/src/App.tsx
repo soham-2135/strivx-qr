@@ -1,4 +1,7 @@
-export default function App() {
+import { lazy, Suspense } from "react";
+import { Route, Routes } from "react-router-dom";
+const Admin = lazy(() => import("./admin/Admin"));
+function Home() {
   return (
     <main className="container">
       <p className="eyebrow">STRIVX / FOUNDATIONS</p>
@@ -9,5 +12,15 @@ export default function App() {
       </h1>
       <p>Review drafting for genuine customer experiences.</p>
     </main>
+  );
+}
+export default function App() {
+  return (
+    <Suspense fallback={<p role="status">Loading…</p>}>
+      <Routes>
+        <Route path="/admin/*" element={<Admin />} />
+        <Route path="*" element={<Home />} />
+      </Routes>
+    </Suspense>
   );
 }

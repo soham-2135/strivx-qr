@@ -31,6 +31,10 @@ Updated 2026-10-16. Phase 0 approved; founder authorized Phases 1–7 in one run
 
 ## Groq evidence and adapter requirements
 
+Phase 2 Google link review (2026-10-16): [Google Business Profile guidance](https://support.google.com/business/answer/16816815?hl=en) instructs businesses to copy the review link from Get more reviews. It does not publish an exhaustive host/path allowlist. Retain the spec's exact six-host allowlist with conservative path validation and mandatory human destination verification; do not infer that Google certifies every allowed URL. The backend never fetches supplied URLs. Recheck before launch.
+
+Phase 2: auth endpoints live under `/api/v1/auth/*`; all `/api/v1/admin/*` routes require completed 2FA. Audit append-only and slug immutability also have PostgreSQL triggers. A retention-only audit delete is restricted to entries at least 24 months old. Failed login audits commit before returning the generic denial so they survive rollback.
+
 Verified against official documentation on 2026-10-16; no authenticated API call was made.
 
 - Groq lists `openai/gpt-oss-20b` as supporting strict schema-constrained output. Use `json_schema` with `strict=true`, required properties and `additionalProperties=false`. This supports the requested JSON contract; application validators still check count, quality and safety. [Structured Outputs](https://console.groq.com/docs/structured-outputs)

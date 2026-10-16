@@ -1,0 +1,38 @@
+"""Private E2E fixture server; never seeds the application database."""
+import os
+
+import psycopg
+from alembic import command
+from alembic.config import Config
+from dotenv import dotenv_values
+from sqlalchemy.engine import make_url
+
+base_url = os.environ.get("DATABASE_URL") or dotenv_values("../.env")["DATABASE_URL"]
+assert base_url
+url = make_url(base_url).set(database="strivx_e2e")
+assert url.database == "strivx_e2e"
+os.environ.update(APP_ENV="test", AI_PROVIDER="fake", DATABASE_URL=url.render_as_string(hide_password=False))
+os.environ["ALLOWED_ORIGINS"] = '["http://127.0.0.1:5174"]'
+os.environ["PUBLIC_BASE_URL"] = "http://127.0.0.1:5174"
+with psycopg.connect(make_url(base_url).set(database="postgres", drivername="postgresql").render_as_string(hide_password=False), autocommit=True) as connection:
+    if not connection.execute("SELECT 1 FROM pg_database WHERE datname='strivx_e2e'").fetchone():
+        connection.execute("CREATE DATABASE strivx_e2e")
+command.upgrade(Config("alembic.ini"), "head")
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.cli import seed_categories
+from app.db import engine
+from app.models import Base, User
+from app.security import encrypt, password_hasher
+
+with engine().begin() as connection:
+    connection.execute(text("TRUNCATE " + ",".join('"'+table.name+'"' for table in reversed(Base.metadata.sorted_tables)) + " CASCADE"))
+with Session(engine()) as session, session.begin():
+    seed_categories(session)
+    session.add(User(email="e2e@example.test", password_hash=password_hasher.hash(os.environ["E2E_PASSWORD"]), role="super_admin", totp_secret=encrypt(os.environ["E2E_TOTP_SECRET"]), totp_confirmed=True))
+
+import uvicorn
+
+uvicorn.run("app.main:app", host="127.0.0.1", port=8001, workers=1, access_log=False)

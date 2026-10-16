@@ -1,0 +1,58 @@
+export class ApiError extends Error {
+  constructor(
+    public code: string,
+    public status: number,
+    public retryAfter: number,
+  ) {
+    super(code);
+  }
+}
+let csrf = "";
+export function setCSRF(value: string) {
+  csrf = value;
+}
+export async function api<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const headers = new Headers(options.headers);
+  if (options.body && !(options.body instanceof FormData))
+    headers.set("Content-Type", "application/json");
+  if (options.method && options.method !== "GET")
+    headers.set("X-CSRF-Token", csrf);
+  const response = await fetch(`/api/v1${path}`, {
+    ...options,
+    headers,
+    credentials: "same-origin",
+  });
+  const payload = await response.json();
+  if (!response.ok)
+    throw new ApiError(
+      payload.error?.code ?? "request_failed",
+      response.status,
+      Number(response.headers.get("Retry-After") ?? 0),
+    );
+  return payload as T;
+}
+export function message(error: unknown): string {
+  if (error instanceof ApiError) {
+    const messages: Record<string, string> = {
+      invalid_credentials:
+        "The credentials could not be verified. Check your details and try again.",
+      login_temporarily_locked: "Too many attempts. Try again in 15 minutes.",
+      csrf_rejected:
+        "Your session needs refreshing. Reload the page and try again.",
+      authentication_required: "Please sign in again.",
+      invalid_input: "Check the submitted fields and try again.",
+      permission_denied: "Your role does not permit this action.",
+      invalid_logo:
+        "Choose a valid PNG, JPEG or WebP, at most 4096 pixels per side.",
+      logo_too_large: "Choose an image smaller than 1 MB.",
+    };
+    return (
+      messages[error.code] ??
+      "The request could not be completed. Please try again."
+    );
+  }
+  return "Could not connect. Check your connection and try again.";
+}

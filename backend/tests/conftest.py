@@ -22,3 +22,69 @@ def client():
 
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture(autouse=True)
+def clean_database():
+    from sqlalchemy import text
+
+    from app.db import engine
+    from app.models import Base
+
+    assert engine().url.database == "strivx_test"
+    with engine().begin() as connection:
+        table_names = ",".join(
+            '"' + table.name + '"' for table in reversed(Base.metadata.sorted_tables)
+        )
+        connection.execute(text(f"TRUNCATE {table_names} CASCADE"))
+
+
+@pytest.fixture
+def admin_client(client, monkeypatch):
+    import pyotp
+    from sqlalchemy.orm import Session
+
+    from app.cli import seed_categories
+    from app.db import engine
+    from app.models import User
+    from app.security import password_hasher
+
+    monkeypatch.setattr("app.auth_routes.totp_time", lambda: 1_800_000_000)
+
+    # Ephemeral test-only account, never part of application seed data.
+    with Session(engine()) as session, session.begin():
+        seed_categories(session)
+        session.add(
+            User(
+                email="admin@example.test",
+                password_hash=password_hasher.hash("Testing-Only!Passphrase"),
+                role="super_admin",
+            )
+        )
+    client.headers["Origin"] = "http://localhost:5173"
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"email": "admin@example.test", "password": "Testing-Only!Passphrase"},
+    )
+    assert response.status_code == 200, response.text
+    client.headers["X-CSRF-Token"] = response.json()["csrf_token"]
+    setup = client.post("/api/v1/auth/totp/setup")
+    assert setup.status_code == 200, setup.text
+    response = client.post(
+        "/api/v1/auth/totp/verify",
+        json={"code": pyotp.TOTP(setup.json()["secret"]).at(1_800_000_000)},
+    )
+    assert response.status_code == 200, response.text
+    client.headers["X-CSRF-Token"] = response.json()["csrf_token"]
+    return client
+
+
+@pytest.fixture
+def business_payload(admin_client):
+    category = admin_client.get("/api/v1/admin/categories").json()[0]
+    return {
+        "name": "Test business",
+        "category_id": category["id"],
+        "google_review_url": "https://search.google.com/local/writereview?placeid=TestPlace",
+        "google_url_verified": True,
+    }

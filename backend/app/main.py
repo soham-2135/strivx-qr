@@ -109,6 +109,12 @@ def create_app() -> FastAPI:
             connection.execute(text("SELECT 1"))
         return {"status": "ready"}
 
+    from app.admin_routes import router as admin_router
+    from app.auth_routes import router as auth_router
+
+    app.include_router(auth_router)
+    app.include_router(admin_router)
+
     return app
 
 

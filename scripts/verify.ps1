@@ -2,6 +2,8 @@ param([Parameter(Mandatory=$true)][int]$Phase)
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $repoRoot
+New-Item -ItemType Directory -Force .pytest-tmp | Out-Null
+$env:PYTEST_DEBUG_TEMPROOT = Join-Path $repoRoot '.pytest-tmp'
 New-Item -ItemType Directory -Force reports | Out-Null
 $logFile = Join-Path $repoRoot "reports/phase-$Phase.txt"
 Start-Transcript -Path $logFile -Force
@@ -24,6 +26,7 @@ try {
     Push-Location frontend
     try {
         foreach ($task in @('lint', 'typecheck', 'test', 'build')) { npm run $task; if ($LASTEXITCODE -ne 0) { throw "npm $task failed" } }
+        if ($Phase -ge 2) { npm run e2e; if ($LASTEXITCODE -ne 0) { throw 'Playwright failed' } }
     } finally { Pop-Location }
     Write-Output "PHASE ${Phase}: ALL LOCAL CHECKS PASSED"
 } finally {

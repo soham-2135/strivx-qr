@@ -1,0 +1,12 @@
+import { test, expect } from '@playwright/test';
+import { createHmac } from 'node:crypto';
+function totp(secret:string):string {
+ const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits='';for(const char of secret)bits+=alphabet.indexOf(char).toString(2).padStart(5,'0');
+ const key=Buffer.from((bits.match(/.{8}/g)??[]).map(byte=>parseInt(byte,2)));const step=Buffer.alloc(8);step.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));
+ const hash=createHmac('sha1',key).update(step).digest();const offset=hash[19]&15;return ((hash.readUInt32BE(offset)&0x7fffffff)%1000000).toString().padStart(6,'0');
+}
+test('admin signs in with 2FA, creates and edits a business',async({page})=>{
+ await page.goto('/admin');await page.getByLabel('Email',{exact:true}).fill('e2e@example.test');await page.getByLabel('Password',{exact:true}).fill(process.env.E2E_PASSWORD!);await page.getByRole('button',{name:'Continue securely'}).click();await page.getByLabel('Six-digit authenticator code').fill(totp(process.env.E2E_TOTP_SECRET!));await page.getByRole('button',{name:'Verify and sign in'}).click();
+ await expect(page.getByRole('heading',{name:'Businesses',exact:true})).toBeVisible();await page.getByRole('link',{name:'Add business +'}).click();await page.getByLabel('Business name',{exact:true}).fill('Browser acceptance business');await page.getByLabel('Google review URL',{exact:true}).fill('https://g.page/r/BrowserAcceptance/review');await page.getByRole('button',{name:'Save business',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Browser acceptance business',exact:true})).toBeVisible();await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByLabel('Business name',{exact:true}).fill('Edited in browser');await page.getByRole('button',{name:'Save business',exact:true}).click();await expect(page.getByRole('heading',{name:'Edited in browser',exact:true})).toBeVisible();
+});
