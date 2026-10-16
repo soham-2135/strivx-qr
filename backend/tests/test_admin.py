@@ -22,6 +22,7 @@ def test_all_admin_routes_reject_anonymous(client):
             path = route_path.replace("{identifier}", str(uuid.uuid4())).replace(
                 "{action}", "deactivate"
             )
+            path = path.replace("{format}", "png").replace("{payment_id}", str(uuid.uuid4()))
             for method in operations:
                 response = client.request(method, path, json={})
                 assert response.status_code == 401, (method, path, response.text)

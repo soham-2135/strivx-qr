@@ -1,15 +1,17 @@
 import argparse
 import getpass
+import json
 import os
 import uuid
 
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import engine
 from app.models import Audit, Category, DefaultTopic, User
 from app.schemas import UserInput
-from app.security import password_hasher
+from app.security import lock_accounts, password_hasher
 
 CATEGORIES = [
     (
@@ -55,18 +57,28 @@ def seed_categories(session: Session) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="StrivX operator CLI")
-    parser.add_argument("command", choices=["seed-categories", "create-admin"])
+    parser.add_argument("command", choices=["seed-categories", "create-admin", "cleanup"])
     args = parser.parse_args()
     with Session(engine()) as session, session.begin():
         if args.command == "seed-categories":
             seed_categories(session)
             print("Category defaults ready; no businesses or usage data seeded.")
+        elif args.command == "cleanup":
+            from app.cleanup import cleanup
+
+            print(json.dumps(cleanup(session)))
         else:
+            lock_accounts(session)
             email = os.environ.get("ADMIN_EMAIL") or input("Admin email: ")
             password = os.environ.get("ADMIN_PASSWORD") or getpass.getpass(
                 "Password (12+ characters): "
             )
-            payload = UserInput(email=email, password=password, role="super_admin")
+            try:
+                payload = UserInput(email=email, password=password, role="super_admin")
+            except ValidationError:
+                raise SystemExit(
+                    "Invalid email/password. Use 12–128 characters and avoid common passwords."
+                ) from None
             if session.scalar(select(User).where(User.email == email.lower())):
                 raise SystemExit("Account already exists.")
             user = User(

@@ -1,5 +1,6 @@
 import re
 import uuid
+from enum import IntEnum
 from typing import Literal
 from urllib.parse import parse_qs, urlsplit
 
@@ -11,6 +12,12 @@ from app.security import validate_password
 
 class Input(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class DateRange(IntEnum):
+    week = 7
+    month = 30
+    quarter = 90
 
 
 class Login(Input):

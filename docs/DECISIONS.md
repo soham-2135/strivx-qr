@@ -4,6 +4,11 @@ Updated 2026-10-16. Phase 0 approved; founder authorized Phases 1–7 in one run
 
 ## Implementation decisions (approved scope)
 
+- Phase 5: INR/paise is the only supported V1 currency, avoiding incorrect minor-unit conversion for other currencies. Payments use positive strict integer amounts, never floats. Price zero is permitted for explicitly configured plans.
+- Only super-admins edit subscription validity, as a least-privilege billing choice. Recording/verifying payments never silently changes subscriptions. The sole-super-admin self-verification exception is serialized with user administration, warning-logged and audit-flagged.
+- Verified financial fields and voided records are immutable via PostgreSQL triggers, and payment history has no delete operation. CSV strings that could be interpreted as spreadsheet formulas receive a protective apostrophe.
+- Cleanup runs from the host scheduler via CLI, with no queue/cron inside the service. Stale pending generations become failed once after two minutes; no AI replay is attempted. Audit deletes require the privileged retention flag and a minimum 24-month age. Login/session auth commits its short last-seen update before administrative lock acquisition.
+
 - Phase 4: Groq `reasoning_effort=low` and a 2048 completion-token budget bound reasoning plus output cost. Wire schema uses the documented basic strict shape; exactly-three and length constraints are rechecked server-side. Actual account/model/schema acceptance is pending a real-key smoke test.
 - FakeProvider responses are explicitly development fixtures, carry a visible warning and have no Google-publish action in that mode. This is not sample application data; no businesses/prices/payments/analytics are fabricated. Missing Groq credentials fail startup when that provider is selected.
 - Idempotency metadata expires after 24 hours; the client retries the same key and never automatically upgrades a terminal failure into another paid attempt. Cleanup later reconciles stale pending states as failures, without calling AI again.

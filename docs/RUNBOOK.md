@@ -2,6 +2,10 @@
 
 ## Implementation update
 
+Phase 5: super-admins configure Plans, then assign explicit UTC subscription validity in each business's Subscription & Payments tab. Record an external payment as pending; verify only after confirming receipt through the bank/UPI/cash process. An ordinary admin can record but cannot verify/void/export/edit plans or subscription validity. A verified entry is corrected by reasoned void plus replacement, never by overwriting financial fields.
+
+Schedule `docker compose exec -T backend .venv/bin/python -m app.cli cleanup` daily using the VPS scheduler. It removes expired metadata/sessions/old login attempts and old aggregates/audits under retention policy, and reconciles stale interrupted generation attempts once. Run manually after an outage as needed. There is no usage_events table because optional raw events were unnecessary. Financial history is retained; consult the launch legal review for required financial-record retention.
+
 Phase 4 provider selection is explicit. For real development, set AI_PROVIDER=groq, AI_MODEL=openai/gpt-oss-20b and GROQ_API_KEY; a missing key now fails startup. For deliberate keyless local tests, AI_PROVIDER=fake is allowed only outside production and visibly labelled in generated results. The automated suites and E2E server always use FakeProvider in isolated databases. Do not point synthetic test suggestions at real Google publishing.
 
 Generation retries: retry the same submission key after a network failure; a terminal consumed key returns already-completed/failed because no draft text is retained. Start a new generation explicitly for a new attempt. Provider outages yield a clean temporary-unavailability error. In-process limits reset on restart; never run multiple workers/instances. Monthly/global DB counts do not reset on process restart.

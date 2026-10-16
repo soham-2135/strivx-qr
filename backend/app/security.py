@@ -7,7 +7,7 @@ from typing import Annotated, Any
 from argon2 import PasswordHasher
 from cryptography.fernet import Fernet
 from fastapi import Depends, HTTPException, Request
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -128,7 +128,12 @@ def session_auth(request: Request, session: DB) -> tuple[User, UserSession]:
         if not hmac.compare_digest(request.headers.get("x-csrf-token", ""), record.csrf_token):
             raise HTTPException(403, "csrf_rejected")
     record.last_seen_at = current
+    session.commit()  # release the auth-row lock before administrative row locks
     return user, record
+
+
+def lock_accounts(session: Session) -> None:
+    session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": 793826534})
 
 
 Auth = Annotated[tuple[User, UserSession], Depends(session_auth)]

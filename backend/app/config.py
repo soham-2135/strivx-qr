@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     brand: str = "StrivX"
     public_base_url: str = "http://localhost:18080"
     contact_email: str = ""
-    default_currency: str = "INR"
+    default_currency: Literal["INR"] = "INR"
     database_url: SecretStr
     session_secret: SecretStr
     totp_encryption_key: SecretStr

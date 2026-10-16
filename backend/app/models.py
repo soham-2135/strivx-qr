@@ -175,3 +175,29 @@ class GlobalBudget(Base):
     date: Mapped[date] = mapped_column(Date, primary_key=True)
     reserved_calls: Mapped[int] = mapped_column(BigInteger, default=0)
     __table_args__ = (CheckConstraint("reserved_calls >= 0"),)
+
+
+class Payment(Entity, Base):
+    __tablename__ = "payments"
+    business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"), index=True)
+    plan_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("plans.id"))
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    currency: Mapped[str] = mapped_column(String(3), default="INR")
+    paid_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    method: Mapped[str] = mapped_column(String(20))
+    external_reference: Mapped[str] = mapped_column(String(100), default="")
+    notes: Mapped[str] = mapped_column(String(500), default="")
+    status: Mapped[str] = mapped_column(String(24), default="pending_verification")
+    recorded_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    verified_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    void_reason: Mapped[str | None] = mapped_column(String(300))
+    __table_args__ = (
+        CheckConstraint("amount_minor > 0"),
+        CheckConstraint("currency = 'INR'"),
+        CheckConstraint("method IN ('bank','upi','cash','other')"),
+        CheckConstraint("status IN ('pending_verification','verified','rejected','void')"),
+        CheckConstraint(
+            "status != 'verified' OR (verified_by IS NOT NULL AND verified_at IS NOT NULL)"
+        ),
+    )

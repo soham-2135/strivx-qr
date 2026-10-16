@@ -13,10 +13,12 @@ export function ConfirmButton({
   label,
   description,
   onConfirm,
+  requireReason = false,
 }: {
   label: string;
   description: string;
   onConfirm: (reason: string) => Promise<void>;
+  requireReason?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -38,7 +40,7 @@ export function ConfirmButton({
             <h2 id="confirm-title">{label}?</h2>
             <p>{description}</p>
             <label>
-              Reason (optional)
+              Reason ({requireReason ? "required" : "optional"})
               <input
                 maxLength={300}
                 value={reason}
@@ -57,6 +59,10 @@ export function ConfirmButton({
               <button
                 disabled={pending}
                 onClick={async () => {
+                  if (requireReason && !reason.trim()) {
+                    setError("Enter a reason before confirming.");
+                    return;
+                  }
                   setPending(true);
                   try {
                     await onConfirm(reason);

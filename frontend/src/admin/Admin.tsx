@@ -1,5 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import QRPanel from "./QRPanel";
+import Dashboard from "./Dashboard";
+import Plans from "./Plans";
+import BillingPanel from "./BillingPanel";
+import UsagePanel from "./UsagePanel";
 import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, message, setCSRF } from "../api";
@@ -180,7 +184,11 @@ export default function Admin() {
         </Link>
         <p className="eyebrow">TEAM WORKSPACE</p>
         <nav aria-label="Administration">
-          <Link to="/admin">Businesses</Link>
+          <Link to="/admin">Overview</Link>
+          <Link to="/admin/businesses">Businesses</Link>
+          {identity.role === "super_admin" && (
+            <Link to="/admin/plans">Plans</Link>
+          )}
           {identity.role === "super_admin" && (
             <Link to="/admin/users">Team accounts</Link>
           )}
@@ -210,9 +218,16 @@ export default function Admin() {
       <main className="admin-main">
         {error && <Alert>{error}</Alert>}
         <Routes>
-          <Route index element={<Businesses />} />
+          <Route index element={<Dashboard />} />
+          <Route path="businesses" element={<Businesses />} />
+          <Route path="plans" element={<Plans />} />
           <Route path="new" element={<BusinessEditor />} />
-          <Route path="businesses/:id" element={<BusinessDetail />} />
+          <Route
+            path="businesses/:id"
+            element={
+              <BusinessDetail superAdmin={identity.role === "super_admin"} />
+            }
+          />
           <Route path="users" element={<Users />} />
           <Route
             path="*"
@@ -232,6 +247,7 @@ function Businesses() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [category, setCategory] = useState("");
+  const [subscriptionStatus, setSubscriptionStatus] = useState("");
   const [sort, setSort] = useState("created_at");
   const [page, setPage] = useState(1);
   const categories = useQuery({
@@ -239,10 +255,18 @@ function Businesses() {
     queryFn: () => api<Category[]>("/admin/categories"),
   });
   const result = useQuery({
-    queryKey: ["businesses", search, status, category, sort, page],
+    queryKey: [
+      "businesses",
+      search,
+      status,
+      category,
+      subscriptionStatus,
+      sort,
+      page,
+    ],
     queryFn: () =>
       api<{ items: Business[]; total: number }>(
-        `/admin/businesses?${new URLSearchParams({ search, sort, page: String(page), ...(status ? { status } : {}), ...(category ? { category } : {}) })}`,
+        `/admin/businesses?${new URLSearchParams({ search, sort, page: String(page), ...(status ? { status } : {}), ...(category ? { category } : {}), ...(subscriptionStatus ? { subscription_status: subscriptionStatus } : {}) })}`,
       ),
   });
   return (
@@ -258,6 +282,25 @@ function Businesses() {
         </Link>
       </header>
       <div className="filters">
+        <label>
+          Subscription record status
+          <select
+            value={subscriptionStatus}
+            onChange={(event) => {
+              setSubscriptionStatus(event.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">All</option>
+            {["trialing", "active", "past_due", "expired", "cancelled"].map(
+              (value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ),
+            )}
+          </select>
+        </label>
         <label>
           Search
           <input
@@ -543,7 +586,7 @@ export function BusinessEditor({
   );
 }
 
-function BusinessDetail() {
+function BusinessDetail({ superAdmin }: { superAdmin: boolean }) {
   const { id } = useParams();
   const cache = useQueryClient();
   const [tab, setTab] = useState("Overview");
@@ -572,7 +615,7 @@ function BusinessDetail() {
   if (!business) return null;
   return (
     <>
-      <Link to="/admin">← All businesses</Link>
+      <Link to="/admin/businesses">← All businesses</Link>
       <header className="page-heading">
         <div>
           <p className="eyebrow">BUSINESS PROFILE</p>
@@ -586,7 +629,15 @@ function BusinessDetail() {
       {error && <Alert>{error}</Alert>}
       {notice && <p role="status">{notice}</p>}
       <nav className="tabs" aria-label="Business sections">
-        {["Overview", "Settings", "Topics", "QR Code", "Audit"].map((value) => (
+        {[
+          "Overview",
+          "Settings",
+          "Topics",
+          "QR Code",
+          "Usage",
+          "Subscription & Payments",
+          "Audit",
+        ].map((value) => (
           <button
             className={tab === value ? "selected" : "secondary"}
             key={value}
@@ -679,6 +730,10 @@ function BusinessDetail() {
         />
       )}{" "}
       {tab === "QR Code" && <QRPanel business={business} />}
+      {tab === "Usage" && <UsagePanel id={business.id} />}
+      {tab === "Subscription & Payments" && (
+        <BillingPanel id={business.id} superAdmin={superAdmin} />
+      )}
       {tab === "Audit" && (
         <section className="panel">
           <h2>Audit history</h2>

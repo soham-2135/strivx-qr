@@ -8,6 +8,8 @@ Phase 3: an atomic upsert either creates today's aggregate counter or increments
 
 Phase 4: an AI provider can return valid JSON containing unusable reviews. Validation checks structure, text safety and deterministic variety. A request has at most three provider calls within an overall deadline; nested SDK retries are disabled. Idempotency tracks that one submission happened while discarding the actual customer text. No-cache privacy means a completed request cannot replay its drafts after a lost response.
 
+Phase 5: paise are stored as integers so rounding cannot change financial records. Payment status is a human-controlled workflow; a successful form submission means only that a pending entry was saved. A void preserves the original facts and correction trail. Calendar retention periods are applied in PostgreSQL, and recovery changes pending counters once without storing a customer's review.
+
 This is a proposed design, not working application code.
 
 **Provider adapter:** the application asks for review drafts through one agreed interface. Groq, Anthropic and the fake test provider translate that request into their own formats. Changing a provider changes configuration and an adapter, without rewriting customer routes or business rules.

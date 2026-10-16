@@ -10,9 +10,9 @@ from sqlalchemy import delete, func, or_, select
 
 from app.business_service import dump, get_business, save_business, topic_labels
 from app.config import settings
-from app.models import Audit, Business, Category, DefaultTopic, User, UserSession, now
+from app.models import Audit, Business, Category, DefaultTopic, Subscription, User, UserSession, now
 from app.schemas import BusinessInput, Confirm, StateChange, UserInput
-from app.security import DB, Admin, SuperAdmin, audit, password_hasher
+from app.security import DB, Admin, SuperAdmin, audit, lock_accounts, password_hasher
 
 router = APIRouter(prefix="/api/v1/admin", tags=["administration"])
 
@@ -43,9 +43,15 @@ def businesses(
     search: str = Query(default="", max_length=100),
     category: uuid.UUID | None = None,
     status: Literal["inactive", "active", "suspended", "archived"] | None = None,
+    subscription_status: Literal["trialing", "active", "past_due", "expired", "cancelled"]
+    | None = None,
     sort: Literal["name", "created_at"] = "created_at",
 ) -> dict[str, Any]:
     query = select(Business)
+    if subscription_status:
+        query = query.join(Subscription, Subscription.business_id == Business.id).where(
+            Subscription.status == subscription_status
+        )
     if search:
         escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.where(
@@ -188,6 +194,7 @@ def users(
 def create_user(
     payload: UserInput, request: Request, user: SuperAdmin, session: DB
 ) -> dict[str, str]:
+    lock_accounts(session)
     if session.scalar(select(User.id).where(User.email == payload.email.lower())):
         raise HTTPException(409, "account_exists")
     row = User(
@@ -211,6 +218,7 @@ def manage_user(
     session: DB,
 ) -> dict[str, bool]:
     # Serialize account administration and protect the final active super-admin.
+    lock_accounts(session)
     rows = list(
         session.scalars(
             select(User)

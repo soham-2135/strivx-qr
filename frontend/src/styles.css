@@ -431,3 +431,49 @@ legend {
 .draft-card input[type="radio"] {
   accent-color: #11665b;
 }
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.metric {
+  margin: 0;
+  padding: 20px;
+}
+.metric p {
+  font-size: 0.8rem;
+  color: #52685e;
+  margin: 0 0 12px;
+  text-transform: capitalize;
+}
+.metric strong {
+  font-size: 2.5rem;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+.data-row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #dce2d9;
+  padding: 14px 0;
+}
+.data-row dd {
+  margin: 0;
+  font-weight: 700;
+}
+.notice {
+  background: #edf1e7;
+  border-radius: 6px;
+  padding: 14px;
+  font-size: 0.88rem;
+}
+@media (max-width: 1000px) {
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
+}
