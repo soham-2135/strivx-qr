@@ -19,12 +19,12 @@ with psycopg.connect(make_url(base_url).set(database="postgres", drivername="pos
         connection.execute("CREATE DATABASE strivx_e2e")
 command.upgrade(Config("alembic.ini"), "head")
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.cli import seed_categories
 from app.db import engine
-from app.models import Base, User
+from app.models import Base, Business, Category, User
 from app.security import encrypt, password_hasher
 
 with engine().begin() as connection:
@@ -32,6 +32,9 @@ with engine().begin() as connection:
 with Session(engine()) as session, session.begin():
     seed_categories(session)
     session.add(User(email="e2e@example.test", password_hash=password_hasher.hash(os.environ["E2E_PASSWORD"]), role="super_admin", totp_secret=encrypt(os.environ["E2E_TOTP_SECRET"]), totp_confirmed=True))
+    category = session.scalar(select(Category))
+    assert category
+    session.add(Business(public_slug="suspend234", name="E2E unavailable fixture", category_id=category.id, status="suspended", google_review_url="https://g.page/r/E2EUnavailable/review", google_url_verified=True))
 
 import uvicorn
 

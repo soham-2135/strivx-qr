@@ -29,7 +29,10 @@ def clean_database():
     from sqlalchemy import text
 
     from app.db import engine
+    from app.limits import limiter
     from app.models import Base
+
+    limiter.buckets.clear()
 
     assert engine().url.database == "strivx_test"
     with engine().begin() as connection:

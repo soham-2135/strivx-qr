@@ -4,6 +4,9 @@ Updated 2026-10-16. Phase 0 approved; founder authorized Phases 1–7 in one run
 
 ## Implementation decisions (approved scope)
 
+- Phase 3: no-store resolution was chosen over a short cache so suspension takes effect on the next request. Known-unavailable responses use the configured product brand and omit all Google URLs. Exact Google link verification remains an administrator responsibility. Private logo files use random names, reencoded PNG and nosniff.
+- CSP allows validated colour style attributes via `style-src-attr 'unsafe-inline'`; inline scripts remain forbidden. nginx sets noindex using the original request URI so internal SPA redirects preserve the header and other security headers.
+
 - Docker on one VPS, one backend instance and one worker. In-process public rate limits reset on restart and cannot safely scale to multiple workers; startup rejects other worker counts. Persistent DB login lockout and monthly/global accounting remain database-backed.
 - Database server-side sessions; 30-minute idle, 12-hour absolute lifetime; argon2id and mandatory TOTP. Honeypot bot friction; no third-party CAPTCHA.
 - Private local Docker logo volume, INR currency. StrivX is the provisional display brand from the workspace; production domain/contact are operator configuration, never invented addresses.

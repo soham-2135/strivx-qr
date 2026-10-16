@@ -1,0 +1,70 @@
+import re
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+from sqlalchemy import select
+
+from app.availability import available
+from app.business_service import topic_labels
+from app.config import settings
+from app.limits import limiter
+from app.models import Business, Category
+from app.security import DB, client_ip, cookie_name, digest
+from app.usage import increment
+
+router = APIRouter(prefix="/api/v1/public", tags=["public"])
+
+
+def resolve(session: DB, slug: str) -> Business:
+    if not re.fullmatch(r"[23456789abcdefghjkmnpqrstuvwxyz]{8,10}", slug):
+        raise HTTPException(404, "not_found")
+    business = session.scalar(select(Business).where(Business.public_slug == slug))
+    if business is None:
+        raise HTTPException(404, "not_found")
+    return business
+
+
+@router.get("/r/{slug}")
+def landing(slug: str, request: Request, session: DB) -> Any:
+    limiter.check("resolve:" + digest(client_ip(request)), 60, 60)
+    business = resolve(session, slug)
+    if not available(session, business):
+        return JSONResponse(
+            {
+                "available": False,
+                "name": settings().brand,
+                "message": "Review drafting is currently unavailable for this business.",
+            },
+            status_code=410,
+            headers={"X-Robots-Tag": "noindex"},
+        )
+    category = session.get(Category, business.category_id)
+    if not re.search(
+        r"bot|crawl|spider|preview|headless", request.headers.get("user-agent", ""), re.I
+    ) and not request.cookies.get(cookie_name()):
+        increment(session, business.id, "visits")
+    return {
+        "name": business.name,
+        "category": category.label if category else "",
+        "logo_url": f"/api/v1/public/logos/{business.logo_key}" if business.logo_key else None,
+        "accent_colour": business.accent_colour,
+        "topics": topic_labels(session, business.id),
+        "language": business.language,
+        "google_review_url": business.google_review_url,
+    }
+
+
+@router.get("/logos/{key}")
+def logo(key: str) -> FileResponse:
+    if not re.fullmatch(r"[0-9a-f]{48}\.png", key):
+        raise HTTPException(404, "not_found")
+    file = Path(settings().logo_directory) / key
+    if not file.is_file():
+        raise HTTPException(404, "not_found")
+    return FileResponse(
+        file,
+        media_type="image/png",
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=3600"},
+    )

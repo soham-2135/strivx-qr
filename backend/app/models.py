@@ -1,11 +1,13 @@
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Integer,
@@ -111,3 +113,46 @@ class LoginAttempt(Entity, Base):
     email_hmac: Mapped[str] = mapped_column(String(64), index=True)
     ip_hmac: Mapped[str] = mapped_column(String(64), index=True)
     succeeded: Mapped[bool] = mapped_column(default=False)
+
+
+class Plan(Entity, Base):
+    __tablename__ = "plans"
+    name: Mapped[str] = mapped_column(String(100))
+    price_minor: Mapped[int] = mapped_column(BigInteger)
+    currency: Mapped[str] = mapped_column(String(3), default="INR")
+    billing_period: Mapped[str] = mapped_column(String(10), default="month")
+    monthly_draft_cap: Mapped[int] = mapped_column(Integer)
+    published: Mapped[bool] = mapped_column(default=False)
+    __table_args__ = (
+        CheckConstraint("price_minor >= 0 AND monthly_draft_cap >= 0"),
+        CheckConstraint("billing_period IN ('month','year')"),
+    )
+
+
+class Subscription(Entity, Base):
+    __tablename__ = "subscriptions"
+    business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"), unique=True)
+    plan_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("plans.id"))
+    status: Mapped[str] = mapped_column(String(20))
+    valid_from: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    valid_until: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    grace_days: Mapped[int] = mapped_column(default=0)
+    __table_args__ = (
+        CheckConstraint("status IN ('trialing','active','past_due','expired','cancelled')"),
+        CheckConstraint("valid_until > valid_from AND grace_days BETWEEN 0 AND 30"),
+    )
+
+
+class UsageDaily(Base):
+    __tablename__ = "usage_daily"
+    business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"), primary_key=True)
+    date: Mapped[date] = mapped_column(Date, primary_key=True)
+    visits: Mapped[int] = mapped_column(BigInteger, default=0)
+    generation_attempts: Mapped[int] = mapped_column(BigInteger, default=0)
+    generation_successes: Mapped[int] = mapped_column(BigInteger, default=0)
+    generation_failures: Mapped[int] = mapped_column(BigInteger, default=0)
+    __table_args__ = (
+        CheckConstraint(
+            "visits >= 0 AND generation_attempts >= 0 AND generation_successes >= 0 AND generation_failures >= 0"
+        ),
+    )

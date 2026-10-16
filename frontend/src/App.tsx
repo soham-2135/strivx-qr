@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 const Admin = lazy(() => import("./admin/Admin"));
+const Customer = lazy(() => import("./customer/Customer"));
 function Home() {
   return (
     <main className="container">
@@ -19,6 +20,7 @@ export default function App() {
     <Suspense fallback={<p role="status">Loading…</p>}>
       <Routes>
         <Route path="/admin/*" element={<Admin />} />
+        <Route path="/r/:slug" element={<Customer />} />
         <Route path="*" element={<Home />} />
       </Routes>
     </Suspense>

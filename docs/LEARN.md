@@ -4,6 +4,8 @@ Phase 1 update: the foundations are implemented. Health means the process can an
 
 Phase 2: a password challenge is a restricted session, not dashboard access. Completing TOTP rotates the cookie into a full session. The browser also sends a CSRF token for changes. Failed sign-ins are recorded persistently even though the request is denied. Business destinations require manual verification; the server validates syntax without visiting a potentially hostile URL.
 
+Phase 3: an atomic upsert either creates today's aggregate counter or increments it in the database. It avoids lost counts when several visitors arrive together. Availability uses UTC and an exclusive end time; at the exact end of validity plus grace, drafting is unavailable without waiting for a scheduled job.
+
 This is a proposed design, not working application code.
 
 **Provider adapter:** the application asks for review drafts through one agreed interface. Groq, Anthropic and the fake test provider translate that request into their own formats. Changing a provider changes configuration and an adapter, without rewriting customer routes or business rules.

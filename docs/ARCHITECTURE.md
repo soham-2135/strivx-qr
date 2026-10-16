@@ -5,6 +5,8 @@ Updated: 2026-10-16. Scope: SPEC.md, including the requested Groq development ad
 
 ## System and boundaries
 
+Phase 3 implementation: Plan/Subscription/UsageDaily arrived as minimal public-routing prerequisites. `availability.py` is the shared boundary, `usage.py` performs PostgreSQL atomic upserts, and `qr.py` encodes only the immutable app route. Public HTTP throttles are bounded process memory; historical DB-bucket proposals below are superseded by the approved topology.
+
 One React/Vite/strict-TypeScript application, one Python 3.12/FastAPI service, and PostgreSQL 16. Use SQLAlchemy 2, psycopg, Pydantic 2/settings and explicit Alembic migrations. Retain the tooling listed in SPEC.md; introduce no Redis, queue or background service.
 
 Serve the frontend and API at one HTTPS origin. Public endpoints use `/api/v1/public/*`; authenticated endpoints use `/api/v1/admin/*`. This resolves the spec's shorthand `/api/public/*` against its explicit versioning requirement. `/r/{slug}` is a frontend route. `/healthz` and `/readyz` remain unversioned. Disable production API docs. Never provide an arbitrary redirect parameter.

@@ -64,7 +64,7 @@ def create_app() -> FastAPI:
                 "X-Content-Type-Options": "nosniff",
                 "Referrer-Policy": "no-referrer",
                 "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-                "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+                "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
                 "Cache-Control": "no-store",
             }
         )
@@ -111,9 +111,13 @@ def create_app() -> FastAPI:
 
     from app.admin_routes import router as admin_router
     from app.auth_routes import router as auth_router
+    from app.public_routes import router as public_router
+    from app.qr_routes import router as qr_router
 
     app.include_router(auth_router)
     app.include_router(admin_router)
+    app.include_router(public_router)
+    app.include_router(qr_router)
 
     return app
 

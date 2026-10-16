@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import QRPanel from "./QRPanel";
 import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, message, setCSRF } from "../api";
@@ -585,7 +586,7 @@ function BusinessDetail() {
       {error && <Alert>{error}</Alert>}
       {notice && <p role="status">{notice}</p>}
       <nav className="tabs" aria-label="Business sections">
-        {["Overview", "Settings", "Topics", "Audit"].map((value) => (
+        {["Overview", "Settings", "Topics", "QR Code", "Audit"].map((value) => (
           <button
             className={tab === value ? "selected" : "secondary"}
             key={value}
@@ -677,6 +678,7 @@ function BusinessDetail() {
           onSaved={() => void refresh()}
         />
       )}{" "}
+      {tab === "QR Code" && <QRPanel business={business} />}
       {tab === "Audit" && (
         <section className="panel">
           <h2>Audit history</h2>

@@ -9,4 +9,9 @@ test('admin signs in with 2FA, creates and edits a business',async({page})=>{
  await page.goto('/admin');await page.getByLabel('Email',{exact:true}).fill('e2e@example.test');await page.getByLabel('Password',{exact:true}).fill(process.env.E2E_PASSWORD!);await page.getByRole('button',{name:'Continue securely'}).click();await page.getByLabel('Six-digit authenticator code').fill(totp(process.env.E2E_TOTP_SECRET!));await page.getByRole('button',{name:'Verify and sign in'}).click();
  await expect(page.getByRole('heading',{name:'Businesses',exact:true})).toBeVisible();await page.getByRole('link',{name:'Add business +'}).click();await page.getByLabel('Business name',{exact:true}).fill('Browser acceptance business');await page.getByLabel('Google review URL',{exact:true}).fill('https://g.page/r/BrowserAcceptance/review');await page.getByRole('button',{name:'Save business',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Browser acceptance business',exact:true})).toBeVisible();await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByLabel('Business name',{exact:true}).fill('Edited in browser');await page.getByRole('button',{name:'Save business',exact:true}).click();await expect(page.getByRole('heading',{name:'Edited in browser',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'QR Code',exact:true}).click();
+ const downloaded=page.waitForEvent('download');await page.getByRole('link',{name:'Download PNG',exact:true}).click();expect((await downloaded).suggestedFilename()).toMatch(/-qr\.png$/);
+});
+test('suspended business shows unavailable without a Google destination',async({page})=>{
+ await page.goto('/r/suspend234');await expect(page.getByRole('heading',{name:'Currently unavailable.'})).toBeVisible();await expect(page.getByRole('link',{name:/Google/})).toHaveCount(0);
 });
