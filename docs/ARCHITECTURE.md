@@ -5,6 +5,8 @@ Updated: 2026-10-16. Scope: SPEC.md, including the requested Groq development ad
 
 ## System and boundaries
 
+Phase 4 implementation: `providers/ai/` isolates the SDK; `draft_service.py` owns deadlines/quality retries, `draft_routes.py` owns availability/idempotency/accounting. GenerationKey stores only HMAC/state/date/expiry. The Groq wire schema uses basic object/array/string constraints; Pydantic additionally enforces exactly three and length bounds. Completed response text is never cached. Global daily call reservation is conservative and persistent; in-process HTTP throttles are restart-sensitive.
+
 Phase 3 implementation: Plan/Subscription/UsageDaily arrived as minimal public-routing prerequisites. `availability.py` is the shared boundary, `usage.py` performs PostgreSQL atomic upserts, and `qr.py` encodes only the immutable app route. Public HTTP throttles are bounded process memory; historical DB-bucket proposals below are superseded by the approved topology.
 
 One React/Vite/strict-TypeScript application, one Python 3.12/FastAPI service, and PostgreSQL 16. Use SQLAlchemy 2, psycopg, Pydantic 2/settings and explicit Alembic migrations. Retain the tooling listed in SPEC.md; introduce no Redis, queue or background service.

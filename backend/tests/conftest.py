@@ -91,3 +91,42 @@ def business_payload(admin_client):
         "google_review_url": "https://search.google.com/local/writereview?placeid=TestPlace",
         "google_url_verified": True,
     }
+
+
+@pytest.fixture
+def available_business(admin_client, business_payload):
+    import uuid
+    from datetime import timedelta
+
+    from sqlalchemy.orm import Session
+
+    from app.db import engine
+    from app.models import Plan, Subscription, now
+
+    result = admin_client.post(
+        "/api/v1/admin/businesses", json={**business_payload, "status": "active"}
+    )
+    assert result.status_code == 201
+    value = result.json()
+    with Session(engine()) as session, session.begin():
+        plan = Plan(
+            name="Test fixture only",
+            price_minor=10000,
+            currency="INR",
+            monthly_draft_cap=100,
+            billing_period="month",
+            published=False,
+        )
+        session.add(plan)
+        session.flush()
+        session.add(
+            Subscription(
+                business_id=uuid.UUID(value["id"]),
+                plan_id=plan.id,
+                status="active",
+                valid_from=now() - timedelta(days=1),
+                valid_until=now() + timedelta(days=30),
+                grace_days=0,
+            )
+        )
+    return value

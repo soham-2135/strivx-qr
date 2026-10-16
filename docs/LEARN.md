@@ -6,6 +6,8 @@ Phase 2: a password challenge is a restricted session, not dashboard access. Com
 
 Phase 3: an atomic upsert either creates today's aggregate counter or increments it in the database. It avoids lost counts when several visitors arrive together. Availability uses UTC and an exclusive end time; at the exact end of validity plus grace, drafting is unavailable without waiting for a scheduled job.
 
+Phase 4: an AI provider can return valid JSON containing unusable reviews. Validation checks structure, text safety and deterministic variety. A request has at most three provider calls within an overall deadline; nested SDK retries are disabled. Idempotency tracks that one submission happened while discarding the actual customer text. No-cache privacy means a completed request cannot replay its drafts after a lost response.
+
 This is a proposed design, not working application code.
 
 **Provider adapter:** the application asks for review drafts through one agreed interface. Groq, Anthropic and the fake test provider translate that request into their own formats. Changing a provider changes configuration and an adapter, without rewriting customer routes or business rules.

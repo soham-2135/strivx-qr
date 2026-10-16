@@ -15,3 +15,7 @@ test('admin signs in with 2FA, creates and edits a business',async({page})=>{
 test('suspended business shows unavailable without a Google destination',async({page})=>{
  await page.goto('/r/suspend234');await expect(page.getByRole('heading',{name:'Currently unavailable.'})).toBeVisible();await expect(page.getByRole('link',{name:/Google/})).toHaveCount(0);
 });
+test('customer gets three drafts, edits and copies without persisting them',async({page,context})=>{
+ await context.grantPermissions(['clipboard-read','clipboard-write']);await page.goto('/r/drafts2345');await page.getByRole('radio',{name:'2 stars',exact:true}).check();await page.getByLabel(/Anything you’d like to mention/).fill('A personal test experience.');await page.getByRole('button',{name:'Generate three drafts →',exact:true}).click();
+ await expect(page.getByLabel('Edit draft 1',{exact:true})).toBeVisible();await expect(page.getByLabel('Edit draft 2',{exact:true})).toBeVisible();await expect(page.getByLabel('Edit draft 3',{exact:true})).toBeVisible();await page.getByLabel('Edit draft 1',{exact:true}).fill('My edited experience in my own words.');await page.getByRole('button',{name:'Copy selected draft',exact:true}).click();await expect(page.getByRole('status')).toContainText('Copied.');expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('My edited experience in my own words.');await page.reload();await expect(page.getByRole('button',{name:'Generate three drafts →',exact:true})).toBeVisible();await expect(page.getByLabel('Edit draft 1',{exact:true})).toHaveCount(0);
+});

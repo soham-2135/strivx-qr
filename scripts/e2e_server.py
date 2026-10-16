@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from app.cli import seed_categories
 from app.db import engine
-from app.models import Base, Business, Category, User
+from app.models import Base, Business, Category, Plan, Subscription, User, now
 from app.security import encrypt, password_hasher
 
 with engine().begin() as connection:
@@ -35,6 +35,12 @@ with Session(engine()) as session, session.begin():
     category = session.scalar(select(Category))
     assert category
     session.add(Business(public_slug="suspend234", name="E2E unavailable fixture", category_id=category.id, status="suspended", google_review_url="https://g.page/r/E2EUnavailable/review", google_url_verified=True))
+    from datetime import timedelta
+    plan=Plan(name="E2E fixture only",price_minor=10000,currency="INR",billing_period="month",monthly_draft_cap=100,published=False)
+    business=Business(public_slug="drafts2345",name="E2E review fixture",category_id=category.id,status="active",google_review_url="https://g.page/r/E2EReview/review",google_url_verified=True)
+    session.add_all([plan,business])
+    session.flush()
+    session.add(Subscription(business_id=business.id,plan_id=plan.id,status="active",valid_from=now()-timedelta(days=1),valid_until=now()+timedelta(days=30),grace_days=0))
 
 import uvicorn
 

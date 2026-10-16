@@ -156,3 +156,22 @@ class UsageDaily(Base):
             "visits >= 0 AND generation_attempts >= 0 AND generation_successes >= 0 AND generation_failures >= 0"
         ),
     )
+
+
+class GenerationKey(Base):
+    __tablename__ = "idempotency_keys"
+    business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"), primary_key=True)
+    key: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    request_hmac: Mapped[str] = mapped_column(String(64))
+    state: Mapped[str] = mapped_column(String(16), default="pending")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    attempt_date: Mapped[date] = mapped_column(Date)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    __table_args__ = (CheckConstraint("state IN ('pending','succeeded','failed')"),)
+
+
+class GlobalBudget(Base):
+    __tablename__ = "global_daily_budget"
+    date: Mapped[date] = mapped_column(Date, primary_key=True)
+    reserved_calls: Mapped[int] = mapped_column(BigInteger, default=0)
+    __table_args__ = (CheckConstraint("reserved_calls >= 0"),)

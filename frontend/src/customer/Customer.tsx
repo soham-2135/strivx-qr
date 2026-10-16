@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api, ApiError, message } from "../api";
-import { Alert } from "../ui";
+import DraftFlow from "./DraftFlow";
 
 export interface PublicBusiness {
   name: string;
@@ -89,19 +89,7 @@ export default function Customer() {
         <p className="eyebrow">{value.category}</p>
         <h1>{value.name}</h1>
       </header>
-      <section className="panel">
-        <p className="eyebrow">YOUR EXPERIENCE. YOUR WORDS.</p>
-        <h2>Make it personal.</h2>
-        <p>
-          For genuine customers: AI-generated suggestions should reflect your
-          own real experience. Review and edit your words, then post them
-          yourself on Google.
-        </p>
-        <Alert>
-          Draft generation is being prepared. This page confirms the business
-          destination; it does not submit a review.
-        </Alert>
-      </section>
+      <DraftFlow business={value} slug={slug!} />
       <p className="customer-footer">
         Powered by StrivX · Every rating follows the same process.
       </p>

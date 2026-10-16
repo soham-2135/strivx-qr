@@ -33,6 +33,9 @@ def error(request: Request, status: int, code: str, message: str) -> JSONRespons
 
 def create_app() -> FastAPI:
     config = settings()
+    from app.providers.ai.factory import get_provider
+
+    get_provider()
     app = FastAPI(
         title=f"{config.brand} API",
         docs_url="/docs" if config.app_env != "production" else None,
@@ -46,6 +49,10 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "X-CSRF-Token", "Idempotency-Key"],
     )
+
+    from app.body_limit import DraftBodyLimit
+
+    app.add_middleware(DraftBodyLimit)
 
     @app.middleware("http")
     async def headers(
@@ -111,6 +118,7 @@ def create_app() -> FastAPI:
 
     from app.admin_routes import router as admin_router
     from app.auth_routes import router as auth_router
+    from app.draft_routes import router as draft_router
     from app.public_routes import router as public_router
     from app.qr_routes import router as qr_router
 
@@ -118,6 +126,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_router)
     app.include_router(public_router)
     app.include_router(qr_router)
+    app.include_router(draft_router)
 
     return app
 

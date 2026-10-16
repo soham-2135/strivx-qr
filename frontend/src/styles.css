@@ -341,3 +341,93 @@ th {
   border: 1px solid #d8dfd7;
   margin: 24px 0;
 }
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+legend {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.rating {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.rating label {
+  position: relative;
+  min-height: 52px;
+  align-items: center;
+  justify-items: center;
+  border: 1px solid #acbfb0;
+  border-radius: 8px;
+  background: #fffefa;
+  cursor: pointer;
+}
+.rating input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.rating label:focus-within,
+.topic-chips label:focus-within {
+  outline: 3px solid #bd5b16;
+  outline-offset: 3px;
+}
+.rating .chosen,
+.topic-chips .chosen {
+  background: #e1ecdf;
+  border: 2px solid #11665b;
+}
+.topic-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.topic-chips label {
+  display: flex;
+  gap: 8px;
+  border: 1px solid #acbfb0;
+  border-radius: 30px;
+  padding: 10px 14px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.topic-chips input {
+  width: 16px;
+  min-height: 16px;
+  accent-color: #11665b;
+}
+.honeypot,
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.draft-card {
+  margin: 14px 0;
+}
+.draft-card.preferred {
+  border: 2px solid #11665b;
+}
+.draft-card textarea {
+  margin: 16px 0 8px;
+  line-height: 1.7;
+}
+.draft-card input[type="radio"] {
+  accent-color: #11665b;
+}

@@ -2,6 +2,10 @@
 
 ## Implementation update
 
+Phase 4 provider selection is explicit. For real development, set AI_PROVIDER=groq, AI_MODEL=openai/gpt-oss-20b and GROQ_API_KEY; a missing key now fails startup. For deliberate keyless local tests, AI_PROVIDER=fake is allowed only outside production and visibly labelled in generated results. The automated suites and E2E server always use FakeProvider in isolated databases. Do not point synthetic test suggestions at real Google publishing.
+
+Generation retries: retry the same submission key after a network failure; a terminal consumed key returns already-completed/failed because no draft text is retained. Start a new generation explicitly for a new attempt. Provider outages yield a clean temporary-unavailability error. In-process limits reset on restart; never run multiple workers/instances. Monthly/global DB counts do not reset on process restart.
+
 Phase 3: download QR PNG/SVG from a business's QR Code tab; the QR always points at configured PUBLIC_BASE_URL, so set the real HTTPS domain before printing. Configure a valid subscription before activating public availability (administration in Phase 5). Never use a temporary localhost domain for production print runs. The physical print/scan check remains manual.
 
 Phase 2 bootstrap: after migrations, run `docker compose exec backend .venv/bin/python -m app.cli seed-categories`, then `docker compose exec backend .venv/bin/python -m app.cli create-admin`. The second command prompts for email/password without printing the password. First sign-in at `/admin` requires an authenticator: add the displayed setup key and verify the current six-digit code. Keep the VPS clock synchronized. No registration endpoint/default account exists. Reset another account's 2FA via Team accounts; it revokes all their sessions. Protect backed-up TOTP_ENCRYPTION_KEY separately from the database.

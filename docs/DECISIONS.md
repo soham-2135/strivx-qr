@@ -4,6 +4,10 @@ Updated 2026-10-16. Phase 0 approved; founder authorized Phases 1–7 in one run
 
 ## Implementation decisions (approved scope)
 
+- Phase 4: Groq `reasoning_effort=low` and a 2048 completion-token budget bound reasoning plus output cost. Wire schema uses the documented basic strict shape; exactly-three and length constraints are rechecked server-side. Actual account/model/schema acceptance is pending a real-key smoke test.
+- FakeProvider responses are explicitly development fixtures, carry a visible warning and have no Google-publish action in that mode. This is not sample application data; no businesses/prices/payments/analytics are fabricated. Missing Groq credentials fail startup when that provider is selected.
+- Idempotency metadata expires after 24 hours; the client retries the same key and never automatically upgrades a terminal failure into another paid attempt. Cleanup later reconciles stale pending states as failures, without calling AI again.
+
 - Phase 3: no-store resolution was chosen over a short cache so suspension takes effect on the next request. Known-unavailable responses use the configured product brand and omit all Google URLs. Exact Google link verification remains an administrator responsibility. Private logo files use random names, reencoded PNG and nosniff.
 - CSP allows validated colour style attributes via `style-src-attr 'unsafe-inline'`; inline scripts remain forbidden. nginx sets noindex using the original request URI so internal SPA redirects preserve the header and other security headers.
 
