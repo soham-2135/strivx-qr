@@ -1,0 +1,27 @@
+# Concepts introduced in Phase 0
+
+Phase 1 update: the foundations are implemented. Health means the process can answer; readiness additionally opens PostgreSQL. A lockfile records exact installed versions. The phase verifier captures real command output, stopping on a failure. Later-phase behavior is still described as proposed until its own report records verification.
+
+This is a proposed design, not working application code.
+
+**Provider adapter:** the application asks for review drafts through one agreed interface. Groq, Anthropic and the fake test provider translate that request into their own formats. Changing a provider changes configuration and an adapter, without rewriting customer routes or business rules.
+
+**JSON versus useful drafts:** valid JSON means the response can be read as structured data. A strict schema further limits its shape. Neither proves that a review is truthful, appropriately worded or different from the other two. The backend still checks all three drafts and may reject the set.
+
+**Database transaction:** related changes succeed together or fail together. Creating a business and its audit entry must be one transaction. An AI network call happens outside a long-running transaction so it does not hold database locks while waiting.
+
+**Session and CSRF:** an admin's browser holds a secret cookie; the server checks its matching session on each protected request. Logout revokes it immediately. CSRF protection additionally checks that an authorized browser action came through the application, rather than an unrelated website.
+
+**TOTP:** a time-based second factor proves possession of an authenticator in addition to a password. A password alone must not open the admin dashboard.
+
+**Tenant isolation:** a business is a tenant. Queries must be scoped to the intended business. Future owners receive permission through memberships; merely knowing another business's identifier must never grant access.
+
+**Idempotency:** double-tapping or safely retrying one submission should not call AI or increment analytics twice. A submission key identifies that one action. Replaying the same draft after completion needs briefly retained memory, so the spec's two privacy requirements need an explicit decision.
+
+**Rate limit versus cap:** a rate limit slows bursts; a monthly cap bounds a business's total submissions. A global volume breaker and provider spend limit protect the whole account. These checks must be atomic so simultaneous requests cannot slip past them.
+
+**Stable QR routing:** a printed QR points to our immutable business slug. Our app reads current business settings and subscription availability, so changing the Google link does not require reprinting.
+
+**Migration and backup:** migrations describe database structure changes; backups preserve actual data. Having a backup file does not prove recovery works. A real scratch restore must be tested before launch.
+
+Phase 0 approval selects a design. Phase 1 builds and tests the foundations; each subsequent phase adds its own behavior and evidence.

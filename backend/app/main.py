@@ -1,0 +1,115 @@
+import json
+import logging
+import time
+import uuid
+from collections.abc import Awaitable, Callable
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response
+from sqlalchemy import text
+from starlette.exceptions import HTTPException
+from starlette.middleware.cors import CORSMiddleware
+
+from app.config import settings
+from app.db import engine
+
+log = logging.getLogger("strivx")
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+
+
+def error(request: Request, status: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse(
+        {
+            "error": {
+                "code": code,
+                "message": message,
+                "request_id": getattr(request.state, "request_id", ""),
+            }
+        },
+        status_code=status,
+    )
+
+
+def create_app() -> FastAPI:
+    config = settings()
+    app = FastAPI(
+        title=f"{config.brand} API",
+        docs_url="/docs" if config.app_env != "production" else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if config.app_env != "production" else None,
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=config.allowed_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Content-Type", "X-CSRF-Token", "Idempotency-Key"],
+    )
+
+    @app.middleware("http")
+    async def headers(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        request.state.request_id = uuid.uuid4().hex
+        started = time.monotonic()
+        try:
+            response = await call_next(request)
+        except Exception:
+            # Never emit exception messages/tracebacks containing input or provider bodies.
+            response = error(request, 500, "internal_error", "The request could not be completed.")
+        response.headers.update(
+            {
+                "X-Request-ID": request.state.request_id,
+                "X-Content-Type-Options": "nosniff",
+                "Referrer-Policy": "no-referrer",
+                "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+                "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+                "Cache-Control": "no-store",
+            }
+        )
+        if config.app_env == "production":
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        if request.url.path.startswith("/r/"):
+            response.headers["X-Robots-Tag"] = "noindex"
+        log.info(
+            json.dumps(
+                {
+                    "request_id": request.state.request_id,
+                    "status": response.status_code,
+                    "duration_ms": round((time.monotonic() - started) * 1000),
+                }
+            )
+        )
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def validation(request: Request, exc: RequestValidationError) -> JSONResponse:
+        return error(request, 422, "invalid_input", "Check the submitted fields.")
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
+        response = error(
+            request,
+            exc.status_code,
+            str(exc.detail) if isinstance(exc.detail, str) else "request_failed",
+            "The request could not be completed.",
+        )
+        if exc.headers:
+            response.headers.update(exc.headers)
+        return response
+
+    @app.get("/healthz")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/readyz")
+    def ready() -> dict[str, str]:
+        with engine().connect() as connection:
+            connection.execute(text("SELECT 1"))
+        return {"status": "ready"}
+
+    return app
+
+
+app = create_app()

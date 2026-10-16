@@ -1,0 +1,70 @@
+from functools import lru_cache
+from typing import Literal, Self
+
+from pydantic import Field, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file="../.env", extra="ignore")
+    app_env: Literal["development", "test", "production"] = "development"
+    brand: str = "StrivX"
+    public_base_url: str = "http://localhost:18080"
+    contact_email: str = ""
+    default_currency: str = "INR"
+    database_url: SecretStr
+    session_secret: SecretStr
+    totp_encryption_key: SecretStr
+    ai_provider: Literal["groq", "fake"] = "groq"
+    ai_model: str = "openai/gpt-oss-20b"
+    groq_api_key: SecretStr = SecretStr("")
+    session_idle_minutes: int = Field(default=30, ge=1, le=1440)
+    session_absolute_hours: int = Field(default=12, ge=1, le=168)
+    ai_max_attempts: int = Field(default=3, ge=1, le=3)
+    ai_attempt_timeout_seconds: float = Field(default=12, gt=0, le=30)
+    ai_total_timeout_seconds: float = Field(default=30, gt=0, le=60)
+    ai_temperature: float = Field(default=0.9, gt=0, le=2)
+    ai_max_tokens: int = Field(default=2048, ge=512, le=4096)
+    similarity_max: float = Field(default=0.35, gt=0, lt=1)
+    generation_ip_limit: int = Field(default=5, ge=1)
+    generation_slug_limit: int = Field(default=50, ge=1)
+    generation_window_seconds: int = Field(default=600, ge=1)
+    global_daily_call_limit: int = Field(default=1000, ge=1)
+    trusted_proxies: list[str] = []
+    allowed_origins: list[str] = ["http://localhost:5173", "http://localhost:8080"]
+    google_hosts: list[str] = [
+        "search.google.com",
+        "g.page",
+        "maps.app.goo.gl",
+        "www.google.com",
+        "google.com",
+        "g.co",
+    ]
+    logo_directory: str = "../uploads"
+    web_concurrency: int = 1
+    demo_data: bool = False
+
+    @model_validator(mode="after")
+    def secure(self) -> Self:
+        from cryptography.fernet import Fernet
+
+        if not self.database_url.get_secret_value().startswith("postgresql+psycopg://"):
+            raise ValueError("DATABASE_URL must use PostgreSQL with psycopg")
+        if len(self.session_secret.get_secret_value()) < 32:
+            raise ValueError("SESSION_SECRET must contain at least 32 random characters")
+        Fernet(self.totp_encryption_key.get_secret_value().encode())
+        if self.web_concurrency != 1:
+            raise ValueError("In-process limits require exactly one worker")
+        if self.app_env == "production":
+            if self.ai_provider == "fake" or self.demo_data:
+                raise ValueError("Fake provider and demo data are forbidden in production")
+            if not self.public_base_url.startswith("https://") or not self.contact_email:
+                raise ValueError("Production requires HTTPS PUBLIC_BASE_URL and CONTACT_EMAIL")
+            if not self.groq_api_key.get_secret_value():
+                raise ValueError("Production requires GROQ_API_KEY")
+        return self
+
+
+@lru_cache
+def settings() -> Settings:
+    return Settings()
