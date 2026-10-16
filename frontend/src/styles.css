@@ -1031,3 +1031,24 @@ td {
     gap: 20px;
   }
 }
+.modal {
+  border: 1px solid #c5cec8;
+  color: #173b35;
+  margin: auto;
+}
+.modal::backdrop {
+  background: #132f28aa;
+}
+.faq-grid summary {
+  min-height: 44px;
+}
+.marketing-footer nav a,
+.legal > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.onboarding h2,
+.feature-grid h2 {
+  margin-bottom: 20px;
+}

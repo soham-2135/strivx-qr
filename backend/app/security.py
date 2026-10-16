@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import re
 import secrets
 from datetime import timedelta
 from typing import Annotated, Any
@@ -75,7 +76,18 @@ def validate_password(value: str) -> str:
         "welcome123456",
         "changeme12345",
     }
-    if len(value) < 12 or len(value) > 128 or value.lower() in common:
+    weak_prefix = re.fullmatch(
+        r"(?:password|welcome|qwerty|letmein|admin(?:istrator)?|changeme)[\d\W_]*", value.casefold()
+    )
+    if (
+        len(value) < 12
+        or len(value) > 128
+        or value.lower() in common
+        or weak_prefix
+        or value.isdecimal()
+        or len(set(value)) < 4
+        or re.fullmatch(r"(.{1,4})\1+", value)
+    ):
         raise ValueError("Use 12–128 characters and avoid common passwords")
     return value
 

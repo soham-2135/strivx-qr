@@ -16,7 +16,20 @@ META = re.compile(
 
 
 def words(text: str) -> list[str]:
-    return re.findall(r"[^\W_]+", text.casefold(), flags=re.UNICODE)
+    # Combining marks belong to their letter (for example Devanagari matras).
+    # A plain \w regex drops these and inflates both lengths and similarity.
+    tokens: list[str] = []
+    current = ""
+    for char in text.casefold():
+        category = unicodedata.category(char)
+        if category[0] in {"L", "N"} or (current and category[0] == "M"):
+            current += char
+        elif current:
+            tokens.append(current)
+            current = ""
+    if current:
+        tokens.append(current)
+    return tokens
 
 
 def trigrams(tokens: list[str]) -> set[tuple[str, ...]]:

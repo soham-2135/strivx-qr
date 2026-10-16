@@ -219,9 +219,15 @@ def test_logo_reencoded_and_svg_rejected(admin_client, business_payload, tmp_pat
         == 422
     )
     output = io.BytesIO()
-    Image.new("RGB", (100, 100), "red").save(output, format="PNG")
+    from PIL.PngImagePlugin import PngInfo
+
+    metadata = PngInfo()
+    metadata.add_text("private_test_metadata", "must be stripped")
+    Image.new("RGB", (100, 100), "red").save(output, format="PNG", pnginfo=metadata)
     response = admin_client.post(
         path, files={"file": ("image.png", output.getvalue(), "image/png")}
     )
     assert response.status_code == 200, response.text
     assert len(list(tmp_path.glob("*.png"))) == 1
+    with Image.open(next(tmp_path.glob("*.png"))) as stored:
+        assert "private_test_metadata" not in stored.info

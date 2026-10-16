@@ -1,11 +1,19 @@
 param([Parameter(Mandatory=$true)][int]$Phase)
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $repoRoot
 New-Item -ItemType Directory -Force .pytest-tmp | Out-Null
 $env:PYTEST_DEBUG_TEMPROOT = Join-Path $repoRoot '.pytest-tmp'
 New-Item -ItemType Directory -Force reports | Out-Null
 $logFile = Join-Path $repoRoot "reports/phase-$Phase.txt"
+$python = Join-Path $repoRoot 'backend/.venv/Scripts/python.exe'
+$runner = Join-Path $repoRoot 'scripts/run_checked.py'
+function Invoke-Checked([string[]]$Command) {
+    Write-Host ('> ' + ($Command -join ' '))
+    & $python $runner @Command | ForEach-Object { Write-Host $_ }
+    if ($LASTEXITCODE -ne 0) { throw ('Failed: ' + ($Command -join ' ')) }
+}
 Start-Transcript -Path $logFile -Force
 try {
     $commands = @(
@@ -13,20 +21,19 @@ try {
         @('uv', 'run', '--project', 'backend', 'ruff', 'format', '--check', 'backend'),
         @('uv', 'run', '--project', 'backend', 'mypy', '--config-file', 'backend/pyproject.toml', 'backend/app')
     )
-    foreach ($command in $commands) { & $command[0] $command[1..($command.Length-1)]; if ($LASTEXITCODE -ne 0) { throw "Failed: $command" } }
+    foreach ($command in $commands) { Invoke-Checked -Command $command }
+    Invoke-Checked -Command @('uv', 'run', '--project', 'backend', 'ruff', 'check', '--config', 'backend/pyproject.toml', 'scripts')
+    Invoke-Checked -Command @('uv', 'run', '--project', 'backend', 'ruff', 'format', '--config', 'backend/pyproject.toml', '--check', 'scripts')
     Push-Location backend
     try {
-        uv run python ../scripts/migrate_test.py
-        if ($LASTEXITCODE -ne 0) { throw 'migration checks failed' }
-        uv run pytest -q
-        if ($LASTEXITCODE -ne 0) { throw 'pytest failed' }
-        uv build
-        if ($LASTEXITCODE -ne 0) { throw 'backend build failed' }
+        Invoke-Checked -Command @('uv', 'run', 'python', '../scripts/migrate_test.py')
+        Invoke-Checked -Command @('uv', 'run', 'pytest', '-q')
+        Invoke-Checked -Command @('uv', 'build')
     } finally { Pop-Location }
     Push-Location frontend
     try {
-        foreach ($task in @('lint', 'typecheck', 'test', 'build')) { npm run $task; if ($LASTEXITCODE -ne 0) { throw "npm $task failed" } }
-        if ($Phase -ge 2) { npm run e2e; if ($LASTEXITCODE -ne 0) { throw 'Playwright failed' } }
+        foreach ($task in @('lint', 'typecheck', 'test', 'build')) { Invoke-Checked -Command @('npm', 'run', $task) }
+        if ($Phase -ge 2) { Invoke-Checked -Command @('npm', 'run', 'e2e') }
     } finally { Pop-Location }
     Write-Output "PHASE ${Phase}: ALL LOCAL CHECKS PASSED"
 } finally {

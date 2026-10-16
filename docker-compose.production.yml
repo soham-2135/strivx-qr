@@ -1,0 +1,33 @@
+# Use with the base file: docker compose -f docker-compose.yml -f docker-compose.production.yml ...
+# Host Caddy provides TLS; only it can reach the loopback HTTP listener.
+services:
+  db:
+    ports: !reset []
+    restart: unless-stopped
+    networks:
+      default:
+        ipv4_address: 172.30.71.2
+  backend:
+    image: ${BACKEND_IMAGE:?Set immutable BACKEND_IMAGE tag or digest}
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      WEB_CONCURRENCY: "1"
+      TRUSTED_PROXIES: '["172.30.71.3"]'
+    networks:
+      default:
+        ipv4_address: 172.30.71.4
+  frontend:
+    image: ${FRONTEND_IMAGE:?Set immutable FRONTEND_IMAGE tag or digest}
+    restart: unless-stopped
+    volumes:
+      - ./deploy/nginx.production.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      default:
+        ipv4_address: 172.30.71.3
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.71.0/24
+          gateway: 172.30.71.1

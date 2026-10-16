@@ -1,0 +1,33 @@
+{
+  "at_utc": "2026-10-16T11:47:06.610696+00:00",
+  "environment": "local Docker",
+  "dump_bytes": 36032,
+  "scratch_database": "strivx_restore_e97483190c50",
+  "matching": {
+    "counts": {
+      "categories": 5,
+      "global_daily_budget": 0,
+      "login_attempts": 0,
+      "plans": 0,
+      "users": 0,
+      "audit_logs": 0,
+      "businesses": 0,
+      "category_default_topics": 26,
+      "user_sessions": 0,
+      "business_memberships": 0,
+      "business_topics": 0,
+      "idempotency_keys": 0,
+      "payments": 0,
+      "subscriptions": 0,
+      "usage_daily": 0
+    },
+    "triggers": [
+      "append_only_audit",
+      "immutable_slug",
+      "verified_payment_immutable"
+    ],
+    "migration_head": "payment_invariants"
+  },
+  "result": "PASS",
+  "scratch_dropped": true
+}

@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { message } from "./api";
 export function Alert({ children }: { children: ReactNode }) {
   return (
     <p className="alert" role="alert">
@@ -24,14 +25,39 @@ export function ConfirmButton({
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open || !dialog.current) return;
+    const element = dialog.current;
+    const button = trigger.current;
+    element.showModal();
+    cancel.current?.focus();
+    return () => {
+      element.close();
+      button?.focus();
+    };
+  }, [open]);
   return (
     <>
-      <button type="button" className="secondary" onClick={() => setOpen(true)}>
+      <button
+        ref={trigger}
+        type="button"
+        className="secondary"
+        onClick={() => {
+          setError("");
+          setReason("");
+          setOpen(true);
+        }}
+      >
         {label}
       </button>
       {open && (
         <div className="modal-backdrop">
-          <section
+          <dialog
+            ref={dialog}
+            onCancel={() => setOpen(false)}
             role="dialog"
             aria-modal="true"
             aria-labelledby="confirm-title"
@@ -50,6 +76,7 @@ export function ConfirmButton({
             {error && <Alert>{error}</Alert>}
             <div className="actions">
               <button
+                ref={cancel}
                 autoFocus
                 onClick={() => setOpen(false)}
                 disabled={pending}
@@ -67,8 +94,8 @@ export function ConfirmButton({
                   try {
                     await onConfirm(reason);
                     setOpen(false);
-                  } catch {
-                    setError("The change failed. Please try again.");
+                  } catch (cause) {
+                    setError(message(cause));
                   } finally {
                     setPending(false);
                   }
@@ -77,7 +104,7 @@ export function ConfirmButton({
                 {pending ? "Saving…" : `Confirm ${label.toLowerCase()}`}
               </button>
             </div>
-          </section>
+          </dialog>
         </div>
       )}
     </>

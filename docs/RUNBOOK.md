@@ -1,62 +1,100 @@
-# Runbook planning record
+# Runbook
 
-## Implementation update
+Updated 2026-10-16. Local Docker preview: http://localhost:18080. The founder-supplied key is stored only in ignored `.env`, with Groq selected for development. No app businesses/accounts/plans/payments have been fabricated. No remote VPS deployment or live alert service has been configured.
 
-Phase 6: set a real CONTACT_EMAIL and PUBLIC_BASE_URL before publishing. Pricing comes only from published plans; no published plans means no pricing section. The app shows the five default sectors after `seed-categories`. Privacy and Terms still display: REQUIRES REVIEW BY A QUALIFIED LAWYER BEFORE LAUNCH. Supply legal identity/contact and obtain applicable-law/provider-processing review before replacing this internal scaffold.
+## Local installation and startup
 
-Local preview: http://localhost:18080. This workspace's private .env deliberately uses FakeProvider for keyless preview; it is not production configuration. Run `node scripts/audit-local.mjs http://localhost:18080` from frontend to reproduce the Lighthouse audit after Docker build/start. Chromium must be installed with Playwright first. Raw screenshots/audit artifacts are ignored under reports/raw; the compact scores are tracked.
+Requirements: Docker Compose supporting `!reset`, Python 3.12/uv and Node >=22.12. From the root, copy `.env.example` to private `.env`; generate a random PostgreSQL password, >=32 random-character session secret and an independent Fernet key. Set DATABASE_URL to the local loopback PostgreSQL URL on port 54329 for host tools; compose overrides it to `db:5432` inside backend. Never print the env file or use `docker compose config` without `--quiet` in shared logs.
 
-Phase 5: super-admins configure Plans, then assign explicit UTC subscription validity in each business's Subscription & Payments tab. Record an external payment as pending; verify only after confirming receipt through the bank/UPI/cash process. An ordinary admin can record but cannot verify/void/export/edit plans or subscription validity. A verified entry is corrected by reasoned void plus replacement, never by overwriting financial fields.
+```powershell
+uv sync --project backend --frozen
+cd frontend
+npm ci
+npx playwright install chromium
+cd ..
+docker compose up -d --build
+docker compose exec backend .venv/bin/alembic upgrade head
+docker compose exec backend .venv/bin/python -m app.cli seed-categories
+docker compose exec backend .venv/bin/python -m app.cli create-admin
+```
 
-Schedule `docker compose exec -T backend .venv/bin/python -m app.cli cleanup` daily using the VPS scheduler. It removes expired metadata/sessions/old login attempts and old aggregates/audits under retention policy, and reconciles stale interrupted generation attempts once. Run manually after an outage as needed. There is no usage_events table because optional raw events were unnecessary. Financial history is retained; consult the launch legal review for required financial-record retention.
+Migrate once before readiness checks on a fresh database. CLI prompts for credentials; no default account. Login at `/admin`, enroll an authenticator, then verify six digits. Synchronize host clock. Keep TOTP_ENCRYPTION_KEY backed up separately and encrypted; losing it requires account recovery/reset. Create a second trusted super-admin before relying on the service. Self-deactivation and removal/reset of the last super-admin are blocked.
 
-Phase 4 provider selection is explicit. For real development, set AI_PROVIDER=groq, AI_MODEL=openai/gpt-oss-20b and GROQ_API_KEY; a missing key now fails startup. For deliberate keyless local tests, AI_PROVIDER=fake is allowed only outside production and visibly labelled in generated results. The automated suites and E2E server always use FakeProvider in isolated databases. Do not point synthetic test suggestions at real Google publishing.
+Create plans first, create an actual business with its copied Google review link, test the link, mark verified, assign explicit UTC subscription validity and activate. Availability requires all conditions. Download PNG/SVG from QR tab only after setting the permanent public domain. Keep printed codes at >=3cm and test physical output.
 
-Generation retries: retry the same submission key after a network failure; a terminal consumed key returns already-completed/failed because no draft text is retained. Start a new generation explicitly for a new attempt. Provider outages yield a clean temporary-unavailability error. In-process limits reset on restart; never run multiple workers/instances. Monthly/global DB counts do not reset on process restart.
+## Verification
 
-Phase 3: download QR PNG/SVG from a business's QR Code tab; the QR always points at configured PUBLIC_BASE_URL, so set the real HTTPS domain before printing. Configure a valid subscription before activating public availability (administration in Phase 5). Never use a temporary localhost domain for production print runs. The physical print/scan check remains manual.
+Create separate empty `strivx_test` and `strivx_e2e` databases with the local database role. Tests refuse other names and never use Groq. The phase script stops on any failure and captures command output:
 
-Phase 2 bootstrap: after migrations, run `docker compose exec backend .venv/bin/python -m app.cli seed-categories`, then `docker compose exec backend .venv/bin/python -m app.cli create-admin`. The second command prompts for email/password without printing the password. First sign-in at `/admin` requires an authenticator: add the displayed setup key and verify the current six-digit code. Keep the VPS clock synchronized. No registration endpoint/default account exists. Reset another account's 2FA via Team accounts; it revokes all their sessions. Protect backed-up TOTP_ENCRYPTION_KEY separately from the database.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1 -Phase 7
+```
 
-The planning text below is historical Phase 0 context. Phase 1 now supplies code, lockfiles, compose and `scripts/verify.ps1 -Phase N`; see each PHASE_N_REPORT and `reports/phase-N.txt` for actual evidence. Install Python 3.12/uv and Node >=22.12. Run `uv sync --project backend --frozen` and `npm ci` from frontend. Generate private `.env` values from `.env.example` (32+ random session-secret characters and a Fernet encryption key); set POSTGRES_PASSWORD and DATABASE_URL. No real credentials are distributed.
+It runs ruff/format/mypy, migration up/down/up plus metadata comparison, pytest, Python package builds, ESLint/Prettier, tsc, Vitest, production frontend build/bundle budget and Playwright against built assets. Browser fixtures exist only in the isolated E2E database. Test-only TOTP clocks are deterministic; real app time is untouched.
 
-Local start: `docker compose up -d --build`, then `docker compose exec backend .venv/bin/alembic upgrade head` as the explicit migration step. Frontend binds only `127.0.0.1:18080`; place a VPS TLS proxy in front before production. PostgreSQL development port binds loopback only. Backend uses exactly one worker. Set TRUSTED_PROXIES explicitly when deploying; never trust arbitrary forwarding headers.
+Explicit live acceptance (consumes quota; synthetic in-memory inputs, metrics only):
 
-Tests require a separate `strivx_test` PostgreSQL database. The verifier applies/downgrades/reapplies migrations only there; never point it at production. Tests enforce the database name and use FakeProvider. The app database is independent. Both containers run application processes without root privileges.
+```powershell
+backend/.venv/Scripts/python.exe scripts/live_groq_acceptance.py --live
+backend/.venv/Scripts/python.exe scripts/backup_restore_drill.py
+```
 
-Phase 0 only, updated 2026-10-16. Application, containers, migrations, CI and operational commands are not implemented. This document records requirements and future verification work; it is not an executable setup guide yet.
+From frontend: `node scripts/audit-local.mjs http://localhost:18080` reproduces Lighthouse. Compact reports are tracked; raw screenshots/audits/backups are ignored. See REPORT.md for actual outputs. A score or passing fake test does not prove phone performance, AI factual fidelity or remote deployment.
 
-## Development AI configuration
+## VPS deployment and separate staging
 
-Use `AI_PROVIDER=groq`, `AI_MODEL=openai/gpt-oss-20b` and a privately configured `GROQ_API_KEY`. Use a separate low-spend staging key. Never put a real key in documentation, browser code or Git. Keyless automated tests use FakeProvider with no outbound network calls. Production must reject fake mode and missing/insecure settings.
+Founder supplies real domain/contact/legal identity, VPS access, region and separate low-spend staging Groq credentials. Initial sizing assumption: 2 vCPU/2 GiB RAM, adequate disk plus backup space. It is not a measured capacity claim. Use separate staging checkout/project/database/volumes/domain/keys; never run tests against production.
 
-Phase 4 must check model access and schema compatibility, then run and manually review 20 varied staging requests, including low ratings, empty notes/topics, adversarial notes and intended languages. Record only safe outcomes/metrics, not customer names/notes/drafts. Test provider 429, timeout, 5xx, invalid/refused/truncated content and deadline exhaustion using mocks.
+Install Docker and host Caddy, restrict inbound ports to SSH/80/443, maintain host updates/time synchronization and a non-root operator account. Store checkout at `/opt/strivx`, `.env` mode 600. Build immutable images and keep the previous image references. Set BACKEND_IMAGE/FRONTEND_IMAGE to version tags/digests; set APP_ENV=production, real HTTPS PUBLIC_BASE_URL, real CONTACT_EMAIL, ALLOWED_ORIGINS containing only the real HTTPS origin, AI_PROVIDER=groq, independent random secrets, WEB_CONCURRENCY=1. Confirm provider ZDR/no-training and spend controls before customer input.
 
-Before real customer input: inspect Groq Data Controls, enable available ZDR and record dated confirmation without secrets. Documentation was checked, account settings were not. Confirm the selected production provider separately. Privacy copy must identify the actual provider and accurately describe any approved RAM replay window.
+Use the supplied override:
 
-## Hosting and storage decisions still needed
+```sh
+docker compose -f docker-compose.yml -f docker-compose.production.yml config --quiet
+docker compose -f docker-compose.yml -f docker-compose.production.yml up -d db
+docker compose -f docker-compose.yml -f docker-compose.production.yml run --rm --no-deps backend .venv/bin/alembic upgrade head
+docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --no-build
+```
 
-DEPLOY_TARGET, region, domain, brand and contact email are unconfirmed. Proposed launch: same origin, one backend instance/worker, Postgres 16, private persistent logo volume. Validate this against the selected host before producing deployment files. Use a separate staging database and keys. No deploy or external hosting changes were made in Phase 0.
+Wait for PostgreSQL health before migration. Bootstrap categories/admin with the same `-f` files. Set SITE_DOMAIN in the host Caddy service environment and install `deploy/Caddyfile`; validate with `caddy validate` before reload. Point DNS A/AAAA at the VPS, remove non-working AAAA, allow certificate issuance and verify actual HTTPS/HSTS/security headers. Configure the contact mailbox; test receipt manually.
 
-Phase 1 creates a complete safe `.env.example`, git-ignored `.env`, dependency locks and local compose instructions. Later configuration covers database URL/pool/timeouts, origins/trusted proxies, public URL/contact/currency, session lifetimes and encryption/HMAC keys, provider/model/timeouts, cap/bot/rate limits, logo storage and environment mode. Never log secret settings or customer request bodies.
+The production subnet is `172.30.71.0/24`: host gateway `.1`, DB `.2`, nginx `.3`, backend `.4`. Check conflicts before deployment. Host Caddy reaches loopback 18080; nginx trusts forwarding from `.1` only and overwrites X-Real-IP; backend trusts `.3` only with Uvicorn proxy-header interpretation disabled. PostgreSQL has no production host port. Verify the actual Linux packet peer before enabling traffic. If changing topology, change both exact trust settings together and retest spoof rejection. Do not expose port 18080 publicly.
 
-## Deployment, rollback and recovery gates
+Health: HTTPS `/healthz` checks process; `/readyz` checks DB. Check `/api/v1/public/config`, `/robots.txt`, `/sitemap.xml`, unknown/suspended `/r/*`, and noindex/header behavior. Exercise auth/2FA/CSRF through the real TLS origin and inspect Secure/httpOnly/SameSite cookie flags. Record image IDs, migration head, health and operator/time. This run verified local Docker only; remote staging/TLS is an owner-assigned launch exception in REPORT.md.
 
-- Build pinned frontend/backend artifacts; run the full applicable CI checks. Deploy as a non-root user.
-- Run migrations once as an explicit deployment step, never concurrently from worker startup. Verify `/healthz` and DB-backed `/readyz`.
-- Set HTTPS, HSTS, security headers, actual `/r/*` HTML noindex, routing fallback and cache behavior. Configure DNS and contact email.
-- Back up PostgreSQL daily with >=14 days retention. Select backup destination/access restrictions after the host is chosen. Back up logo assets and required encrypted-secret recovery material securely.
-- Actually restore to a scratch DB, verify counts/relations and app read access, and record result/date. No restore has been run yet.
-- Test rollback to a previous image using compatible expand/contract migrations on staging before production.
-- Choose an uptime/alert service and recipient before launch. Monitor health, safe error rates and global circuit-breaker events. No service/account has been selected.
-- Add host-scheduled cleanup: login attempts after 30 days; expired sessions; usage_daily after 24 months; optional usage_events after 90 days; audit logs only through a privileged retention process after at least 24 months, never an editing endpoint. Expired rate buckets and idempotency metadata also need bounded cleanup.
+## Backups, retention and restore
 
-## Provider outage procedure to implement
+Install `deploy/backup.sh` root-owned/executable. Schedule daily at 02:15 UTC, plus daily cleanup at 02:45:
 
-Customers receive a stable temporary-unavailability error and can retry safely. Inspect safe request IDs, error codes, latency, health, provider status and cap settings. Never enable prompt/body debug logging. Do not silently substitute fake drafts or another vendor. Reenable generation only after configuration/provider recovery; document the incident without customer text. Restart loses pending/replay RAM state; content-free consumed keys prevent an automatic duplicate call within the retained key window.
+```cron
+15 2 * * * /opt/strivx/deploy/backup.sh >> /var/log/strivx-backup.log 2>&1
+45 2 * * * cd /opt/strivx && docker compose -f docker-compose.yml -f docker-compose.production.yml exec -T backend .venv/bin/python -m app.cli cleanup >> /var/log/strivx-cleanup.log 2>&1
+```
 
-## Outstanding launch gates
+Backups include custom-format PostgreSQL dump and logos, private host directory, at least 14 days. Independently encrypt/copy backups off-host and separately protect recovery secrets; the off-host destination is a founder decision. Monitor backup age, disk space and job failures. The supplied daily script was syntax-checked, not installed or scheduled on a VPS.
 
-REQUIRES REVIEW BY A QUALIFIED LAWYER BEFORE LAUNCH: Privacy Policy and Terms. Pages do not exist yet. Confirm launch jurisdiction and applicable privacy requirements with qualified counsel; this runbook supplies no legal conclusion.
+Actual local drill: `scripts/backup_restore_drill.py` dumped app DB, restored a unique `strivx_restore_*` DB, compared all table counts, migration head and integrity triggers, then dropped only that scratch DB. Report: reports/backup-restore.json. This app database currently contains default category data only; verify a representative private staging backup before launch.
 
-Also unverified: enforced 2FA, scans at 3 cm/5 cm on iOS/Android, Google URL allowlist, actual provider no-training/retention settings, provider/application spend controls, real phone customer flow, performance, security review, load test, backups, restore, rollback, monitoring and all SPEC.md section 17 gates. The founder performs physical phone/print acceptance. No TODO is a completed gate.
+Scratch restore on VPS: use `createdb` with a unique scratch name, pipe dump into `pg_restore --exit-on-error --no-owner -d scratch`, compare counts/schema/triggers and use an isolated app configured for scratch with FakeProvider and no public traffic. Drop only the confirmed scratch name. For disaster recovery stop writes first, restore into a new database/volume, restore logos and secrets, run readiness/read checks, then switch DATABASE_URL. Do not overwrite the only surviving database or downgrade migrations blindly.
+
+Cleanup: login attempts >30 days, expired sessions/key metadata, usage/audits >24 calendar months; stale pending generations fail once after two minutes. No raw usage_events are collected. Financial history is retained and must be covered by the legal retention policy. Audit entries cannot be edited; age-limited privileged retention is the only delete path. Replaced logos are not automatically garbage-collected; account for disk usage and remove only proven unreferenced assets with a backup.
+
+## Rollback and incidents
+
+Keep previous immutable images. Use backwards-compatible expand/contract migrations: first add compatible fields, deploy, migrate data, remove old fields only after the rollback window. Switch image refs to previous release with `up -d --no-build`, check DB readiness/public config and an authenticated workflow, then monitor. Do not downgrade schema as a routine rollback.
+
+`scripts/rollback_drill.py` switches the local compose stack to saved Phase 6 images, checks backend DB readiness, marketing/config/plans, then always restores Phase 7. Actual result is reports/rollback.json. It is local smoke coverage, not proof of full staging rollback. Repeat with representative staging data and auth/customer workflows before launch.
+
+AI outage: customers receive a friendly temporary error and safe retry; consumed submissions need explicit new generation because drafts are never replayed. Check request IDs/status/durations, provider status/account limits and cap configuration. Never enable request-body/SDK debug logs or substitute fake drafts. Correct configuration/provider issue, run synthetic acceptance, then resume. A provider 429 or invalid set stays within three attempts/30 seconds; changing cap env requires container restart, no code deploy.
+
+DB outage: readiness fails; investigate service/disk/credentials using private tools, keep public errors generic. Preserve volume and take a backup before repair. After interrupted generation, run cleanup to reconcile stale attempts; it does not call AI or duplicate counts.
+
+## Monitoring and limits
+
+Docker healthchecks cover DB/backend; frontend exposes both health URLs. Founder must enable an external HTTPS uptime check every minute with an actual alert recipient, test an alert and recovery, and monitor backup freshness/disk plus safe 5xx/circuit-breaker rates. No monitoring account, outbound notifications or billing service was created. This remains a launch gate.
+
+One worker/instance only; process rate buckets reset on restart, shared NAT addresses may share limits, honeypot can be bypassed. DB caps remain persistent. No autoscaling/HA. The local load sanity workload was 20 FakeProvider HTTP generations at concurrency four; approve expected peak and repeat on staging. Whitespace-based word length rules need manual validation for unspaced scripts. Language/factual correctness cannot be proved by schema checks. No API draft text is stored; a lost successful response cannot be replayed. No owner accounts/payment gateway/automated renewals/contact forms exist by design.
+
+## Legal and launch checklist
+
+REQUIRES REVIEW BY A QUALIFIED LAWYER BEFORE LAUNCH: Privacy Policy and Terms. Scaffolds accurately disclose AI third-party processing and aggregate analytics, but identity, jurisdiction, notices/rights/retention/provider terms and applicable DPDP obligations need counsel. Keep visible TODO until reviewed. Complete the owner-assigned section-17 checklist in REPORT.md before publishing.

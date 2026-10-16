@@ -68,7 +68,7 @@ def identity(user: User, record: UserSession) -> dict[str, Any]:
 @router.post("/login")
 def login(payload: Login, request: Request, response: Response, session: DB) -> dict[str, Any]:
     origin_check(request)
-    email = payload.email.lower()
+    email = payload.email.strip().lower()
     email_key, ip_key = digest(email), digest(client_ip(request))
     for lock_key in sorted({email_key, ip_key}):
         session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": int(lock_key[:15], 16)})

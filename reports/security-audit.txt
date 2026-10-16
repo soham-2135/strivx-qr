@@ -1,0 +1,36 @@
+**********************
+PowerShell transcript start
+Start time: 20261016174320
+Username: SOHAM\wizar
+RunAs User: SOHAM\wizar
+Configuration Name:
+Machine: SOHAM (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Users\wizar\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\powershell\pwsh.dll -Command try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+Start-Transcript -Path reports/security-audit.txt -Force
+& backend/.venv/Scripts/python.exe scripts/run_checked.py backend/.venv/Scripts/pip-audit.exe --disable-pip --no-deps --requirement reports/raw/runtime-requirements.txt | ForEach-Object { Write-Host $_ }
+if ($LASTEXITCODE -ne 0) { throw 'Python dependency audit failed' }
+& backend/.venv/Scripts/python.exe scripts/run_checked.py npm --prefix frontend audit --audit-level=high | ForEach-Object { Write-Host $_ }
+if ($LASTEXITCODE -ne 0) { throw 'npm audit failed' }
+Write-Host 'DEPENDENCY AUDITS PASSED'
+Stop-Transcript
+Process ID: 34020
+PSVersion: 7.6.5
+PSEdition: Core
+GitCommitId: 7.6.5
+OS: Microsoft Windows 10.0.26200
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is reports/security-audit.txt
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+found 0 vulnerabilities
+DEPENDENCY AUDITS PASSED
+**********************
+PowerShell transcript end
+End time: 20261016174334
+**********************

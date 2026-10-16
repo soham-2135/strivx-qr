@@ -1,0 +1,22 @@
+{
+  "at_utc": "2026-10-16T11:52:33.655611+00:00",
+  "environment": "local Docker; not remote staging",
+  "migration_downgrade": false,
+  "results": [
+    {
+      "phase": 6,
+      "readiness": 200,
+      "marketing": 200,
+      "public_config": 200,
+      "published_plans": 0
+    },
+    {
+      "phase": 7,
+      "readiness": 200,
+      "marketing": 200,
+      "public_config": 200,
+      "published_plans": 0
+    }
+  ],
+  "result": "PASS"
+}

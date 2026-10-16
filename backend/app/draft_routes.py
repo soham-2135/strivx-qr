@@ -44,7 +44,7 @@ class GenerationInput(Input):
     website: str = Field(default="", max_length=100)
 
 
-def finish(session: DB, business: Business, key: GenerationKey, success: bool) -> bool:
+def finish(session: DB, business: Business, key: GenerationKey, success: bool) -> bool | None:
     if success:
         session.expire_all()
         session.scalar(
@@ -59,7 +59,10 @@ def finish(session: DB, business: Business, key: GenerationKey, success: bool) -
         .where(GenerationKey.business_id == business.id, GenerationKey.key == key.key)
         .with_for_update()
     )
-    if locked and locked.state == "pending":
+    if locked is None or locked.state != "pending":
+        session.commit()
+        return None
+    if locked.state == "pending":
         locked.state = "succeeded" if success else "failed"
         increment(
             session,
@@ -193,6 +196,9 @@ async def drafts(
     except Exception:
         await run_in_threadpool(finish, session, business, key, False)
         raise HTTPException(503, "generation_unavailable") from None
-    if not await run_in_threadpool(finish, session, business, key, True):
+    outcome = await run_in_threadpool(finish, session, business, key, True)
+    if outcome is None:
+        raise HTTPException(409, "generation_failed")
+    if not outcome:
         raise HTTPException(410, "business_unavailable")
     return {**result.model_dump(), "development_provider": settings().ai_provider == "fake"}

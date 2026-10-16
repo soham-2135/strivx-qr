@@ -45,6 +45,9 @@ export function message(error: unknown): string {
       authentication_required: "Please sign in again.",
       invalid_input: "Check the submitted fields and try again.",
       permission_denied: "Your role does not permit this action.",
+      cannot_verify_own_payment:
+        "Ask a different super-admin to verify your payment entry.",
+      void_requires_reason: "Provide a reason before voiding this payment.",
       invalid_logo:
         "Choose a valid PNG, JPEG or WebP, at most 4096 pixels per side.",
       logo_too_large: "Choose an image smaller than 1 MB.",

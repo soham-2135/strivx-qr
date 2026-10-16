@@ -19,8 +19,8 @@ class DraftBodyLimit:
             message = await receive()
             if message["type"] == "http.disconnect":
                 return
-            body.extend(message.get("body", b""))
-            if len(body) > 8192:
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > 8192:
                 response = JSONResponse(
                     {
                         "error": {
@@ -33,6 +33,7 @@ class DraftBodyLimit:
                 )
                 await response(scope, receive, send)
                 return
+            body.extend(chunk)
             if not message.get("more_body", False):
                 break
         forwarded = False

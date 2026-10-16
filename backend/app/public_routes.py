@@ -71,7 +71,11 @@ def resolve(session: DB, slug: str) -> Business:
 
 @router.get("/r/{slug}")
 def landing(slug: str, request: Request, session: DB) -> Any:
-    limiter.check("resolve:" + digest(client_ip(request)), 60, 60)
+    limiter.check(
+        "resolve:" + digest(client_ip(request)),
+        settings().resolution_ip_limit,
+        settings().resolution_window_seconds,
+    )
     business = resolve(session, slug)
     if not available(session, business):
         return JSONResponse(

@@ -1,0 +1,22 @@
+# Security review, 2026-10-16
+
+Basic OWASP Top 10 walkthrough of the implemented V1, supported by local tests and runtime checks. This is not an independent penetration test or a claim of production security. Remote TLS/proxy/host and provider organization controls remain founder/operator gates.
+
+| Area | Evidence/control | Remaining limit or action |
+| --- | --- | --- |
+| Broken access control | Enumerate actual admin router paths unauthenticated; restricted challenge/ordinary-admin role tests; CSRF/origin tests; cross-business queries filtered by ID; no owner API. | V2 must add membership checks and negative cross-owner tests before exposing owners. |
+| Cryptographic failures | Argon2id, random session/HMAC secrets, encrypted TOTP, production Secure/httpOnly/SameSite cookie, startup rejects weak/missing production settings. Input-redacted settings exceptions. | Founder protects env/recovery keys, enables actual TLS, checks deployed cookies and provider processing controls. |
+| Injection | SQLAlchemy parameters, parsed allowlisted URLs, no server URL fetching, React output encoding, delimited AI input, no HTML rendering of drafts, CSV formula guard. | Prompt instructions and schema cannot guarantee no fabricated facts. Founder must review intended languages and real quality. |
+| Insecure design | Availability on every request and after AI; atomic caps/idempotency/counters; exactly-three validator/bounded retries; explicit payment verification and immutable correction history. | One worker and no completed draft replay are deliberate limits. NAT sharing, process-reset limits and low-cost bot circumvention remain. |
+| Misconfiguration | Production rejects fake/demo mode, insecure base/origins and weak keys; docs disabled in production. Exact proxy trust, non-root app images, same-origin CSP/nosniff/referrer/permissions headers. | Production compose/Caddy templates need real-host verification; local HTTP is intentional development. |
+| Vulnerable components | Locked versions, runtime pip-audit and npm audit; pinned runtime image digests; CI scanners. | Dependency/image audits are a dated snapshot. OS image scanning and ongoing patching are operator responsibilities. |
+| Authentication | Mandatory TOTP, challenge/session rotation, DB lockout, idle/absolute expiry/logout, final-super-admin protection, no default password. Password whitespace/common patterns covered. | Bootstrap real accounts, secure authenticators and synchronize host time; test operational recovery privately. |
+| Integrity failures | Append-only audit, immutable slug and financial triggers, migration up/down/up tests, Gitleaks history/staged scans, immutable image refs in production override. | Configure protected branch/review and run remote CI before merge/deploy. No remote run was available here. |
+| Logging/monitoring | Logs contain safe status/time/request IDs; privacy sentinel test checks no notes/name logging. No response/prompt persistence. Daily aggregate analytics have no IP/text. | External uptime/alerts and backup-job monitoring must be enabled/tested by founder. Admin audit IP/UA and payment references are private operational data. |
+| SSRF | Backend never fetches business-supplied destination. Exact host/path parser rejects schemes/userinfo/IP/lookalikes. Logos are private files with random names and metadata-stripped PNG. | Administrator must open and verify actual Google destination; host allowlist is not certification. |
+
+Phase 7 findings fixed: modal initial focus and focus restoration, weak password patterns/whitespace handling, logo metadata stripping, settings input disclosure, pre-buffer generation body limit, terminal generation accounting race, and Unicode combining-mark tokenization. Regression tests remain in the suite. The native-dialog focus assertion initially failed; implementation was corrected, not skipped.
+
+No secrets are intended in Git or browser assets. The founder's Groq key is only in ignored `.env`; live acceptance records metadata metrics and no prompts/drafts. Gitleaks scans Git history and staged changes with redaction. Do not include `.env`, private dumps or raw customer logs in support reports.
+
+See REPORT.md and reports/phase-7.txt for final executed check outcomes and all owner-assigned exceptions. Physical devices, production TLS/host hardening, legal applicability, provider settings and real expected-peak staging load require separate signoff.

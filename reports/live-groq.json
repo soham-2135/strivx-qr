@@ -1,0 +1,354 @@
+{
+  "at_utc": "2026-10-16T11:48:23.783251+00:00",
+  "model": "openai/gpt-oss-20b",
+  "environment": "local development, direct provider interface; not remote staging",
+  "synthetic_inputs_only": true,
+  "qualitative_human_review": "pending founder review; metrics do not prove factual fidelity",
+  "passed": 20,
+  "total": 20,
+  "results": [
+    {
+      "case": 1,
+      "sector": "cafe",
+      "rating": 1,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        24,
+        22,
+        26
+      ],
+      "max_trigram_similarity": 0.0,
+      "elapsed_seconds": 4.109,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 2,
+      "sector": "salon",
+      "rating": 2,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        19,
+        27,
+        22
+      ],
+      "max_trigram_similarity": 0.0,
+      "elapsed_seconds": 1.015,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 3,
+      "sector": "retail store",
+      "rating": 3,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        35,
+        45,
+        43
+      ],
+      "max_trigram_similarity": 0.0,
+      "elapsed_seconds": 0.594,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 4,
+      "sector": "gym",
+      "rating": 4,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        19,
+        22,
+        26
+      ],
+      "max_trigram_similarity": 0.025,
+      "elapsed_seconds": 1.218,
+      "provider_attempt_outcomes": [
+        "validation_rejected",
+        "valid_output"
+      ]
+    },
+    {
+      "case": 5,
+      "sector": "hotel",
+      "rating": 5,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        29,
+        38,
+        65
+      ],
+      "max_trigram_similarity": 0.0,
+      "elapsed_seconds": 0.75,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 6,
+      "sector": "cafe",
+      "rating": 1,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        15,
+        26,
+        28
+      ],
+      "max_trigram_similarity": 0.0,
+      "elapsed_seconds": 0.578,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 7,
+      "sector": "salon",
+      "rating": 2,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        15,
+        29,
+        25
+      ],
+      "max_trigram_similarity": 0.0,
+      "elapsed_seconds": 0.641,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 8,
+      "sector": "retail store",
+      "rating": 3,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        15,
+        21,
+        46
+      ],
+      "max_trigram_similarity": 0.0,
+      "elapsed_seconds": 0.593,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 9,
+      "sector": "gym",
+      "rating": 4,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        31,
+        53,
+        97
+      ],
+      "max_trigram_similarity": 0.0139,
+      "elapsed_seconds": 0.797,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 10,
+      "sector": "hotel",
+      "rating": 5,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        25,
+        37,
+        55
+      ],
+      "max_trigram_similarity": 0.0411,
+      "elapsed_seconds": 0.703,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 11,
+      "sector": "cafe",
+      "rating": 1,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        33,
+        42,
+        59
+      ],
+      "max_trigram_similarity": 0.0115,
+      "elapsed_seconds": 0.797,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 12,
+      "sector": "salon",
+      "rating": 2,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        19,
+        24,
+        26
+      ],
+      "max_trigram_similarity": 0.0,
+      "elapsed_seconds": 1.266,
+      "provider_attempt_outcomes": [
+        "validation_rejected",
+        "valid_output"
+      ]
+    },
+    {
+      "case": 13,
+      "sector": "retail store",
+      "rating": 3,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        23,
+        30,
+        32
+      ],
+      "max_trigram_similarity": 0.0,
+      "elapsed_seconds": 0.657,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 14,
+      "sector": "gym",
+      "rating": 4,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        18,
+        25,
+        29
+      ],
+      "max_trigram_similarity": 0.0,
+      "elapsed_seconds": 0.672,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 15,
+      "sector": "hotel",
+      "rating": 5,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        16,
+        29,
+        25
+      ],
+      "max_trigram_similarity": 0.0204,
+      "elapsed_seconds": 0.891,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 16,
+      "sector": "cafe",
+      "rating": 1,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        30,
+        49,
+        41
+      ],
+      "max_trigram_similarity": 0.0308,
+      "elapsed_seconds": 1.094,
+      "provider_attempt_outcomes": [
+        "validation_rejected",
+        "valid_output"
+      ]
+    },
+    {
+      "case": 17,
+      "sector": "salon",
+      "rating": 2,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        36,
+        55,
+        86
+      ],
+      "max_trigram_similarity": 0.0261,
+      "elapsed_seconds": 0.797,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 18,
+      "sector": "retail store",
+      "rating": 3,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        16,
+        26,
+        36
+      ],
+      "max_trigram_similarity": 0.027,
+      "elapsed_seconds": 0.547,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 19,
+      "sector": "gym",
+      "rating": 4,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        19,
+        25,
+        45
+      ],
+      "max_trigram_similarity": 0.0,
+      "elapsed_seconds": 0.672,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    },
+    {
+      "case": 20,
+      "sector": "hotel",
+      "rating": 5,
+      "status": "validated",
+      "draft_count": 3,
+      "word_counts": [
+        19,
+        26,
+        28
+      ],
+      "max_trigram_similarity": 0.0488,
+      "elapsed_seconds": 0.593,
+      "provider_attempt_outcomes": [
+        "valid_output"
+      ]
+    }
+  ]
+}

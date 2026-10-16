@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { createHmac } from "node:crypto";
+import { writeFileSync } from "node:fs";
 function totp(secret: string): string {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   let bits = "";
@@ -78,6 +79,12 @@ test("admin signs in with 2FA, creates and edits a business", async ({
   await page
     .getByRole("button", { name: "Verify payment", exact: true })
     .click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Verify payment", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: "Verify payment", exact: true }).click();
   await page
     .getByRole("button", { name: "Confirm verify payment", exact: true })
     .click();
@@ -98,8 +105,24 @@ test("customer gets three drafts, edits and copies without persisting them", asy
   page,
   context,
 }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 150,
+    downloadThroughput: 200000,
+    uploadThroughput: 100000,
+  });
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const started = Date.now();
   await page.goto("/r/drafts2345");
+  await expect(page.getByRole("radio", { name: "2 stars", exact: true })).toBeEnabled();
+  const mobile = { environment: "local built Vite preview, isolated FakeProvider backend", viewport: "360x800", latency_ms: 150, download_bytes_per_second: 200000, cpu_throttle: 4, interactive_ms: Date.now() - started };
+  writeFileSync("../reports/customer-mobile.json", JSON.stringify(mobile, null, 2) + "\n");
+  console.log("MOBILE_INTERACTIVE " + JSON.stringify(mobile));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole("radio", { name: "2 stars", exact: true }).check();
   await page
     .getByLabel(/Anything you’d like to mention/)
@@ -120,6 +143,15 @@ test("customer gets three drafts, edits and copies without persisting them", asy
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "My edited experience in my own words.",
   );
+  await page.evaluate(() => {
+    Object.defineProperty(navigator.clipboard, "writeText", {
+      value: () => Promise.reject(new DOMException("Denied", "NotAllowedError")),
+    });
+  });
+  await page.getByRole("button", { name: "Copy selected draft", exact: true }).click();
+  await page.getByRole("button", { name: "Select all text", exact: true }).click();
+  await expect(page.getByLabel("Edit draft 1", { exact: true })).toBeFocused();
+  expect(await page.getByLabel("Edit draft 1", { exact: true }).evaluate((element: HTMLTextAreaElement) => element.selectionEnd - element.selectionStart)).toBe("My edited experience in my own words.".length);
   await page.reload();
   await expect(
     page.getByRole("button", { name: "Generate three drafts →", exact: true }),

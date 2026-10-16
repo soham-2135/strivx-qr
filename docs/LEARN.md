@@ -12,7 +12,7 @@ Phase 5: paise are stored as integers so rounding cannot change financial record
 
 Phase 6: a lazy route loads only when needed, keeping the customer's bundle separate from administration. Lighthouse measures a particular build/browser/profile; a good score is evidence from that run, not a guarantee for every phone or network. Legal templates and code checks cannot replace legal review or confirm settings in a third-party provider account.
 
-This is a proposed design, not working application code.
+Phase 7: a passing build is separate from a deployed service. A restore drill reads an actual backup into a different database and compares its contents. An image rollback checks that the previous application can still read the current schema. A live provider response proves account/model access, while schema/variety checks still cannot prove truthfulness. Native dialogs also require real browser focus checks; the added acceptance check found and fixed initial focus.
 
 **Provider adapter:** the application asks for review drafts through one agreed interface. Groq, Anthropic and the fake test provider translate that request into their own formats. Changing a provider changes configuration and an adapter, without rewriting customer routes or business rules.
 
@@ -26,7 +26,7 @@ This is a proposed design, not working application code.
 
 **Tenant isolation:** a business is a tenant. Queries must be scoped to the intended business. Future owners receive permission through memberships; merely knowing another business's identifier must never grant access.
 
-**Idempotency:** double-tapping or safely retrying one submission should not call AI or increment analytics twice. A submission key identifies that one action. Replaying the same draft after completion needs briefly retained memory, so the spec's two privacy requirements need an explicit decision.
+**Idempotency:** double-tapping or safely retrying one submission should not call AI or increment analytics twice. A submission key identifies that one action. V1 favors privacy: completed text is never retained, so a lost successful response cannot be replayed. A new generation is an explicit new attempt.
 
 **Rate limit versus cap:** a rate limit slows bursts; a monthly cap bounds a business's total submissions. A global volume breaker and provider spend limit protect the whole account. These checks must be atomic so simultaneous requests cannot slip past them.
 

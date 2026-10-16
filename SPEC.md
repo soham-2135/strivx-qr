@@ -1,5 +1,7 @@
 # SPEC: V1 of a Multi-Sector AI Review-Drafting SaaS (Fresh Build)
 
+> Execution amendment, 2026-10-16: the founder approved Phase 0 and explicitly authorized Phases 1–7 in one run, with a Git commit and passing lint/type/test/build gate after every phase. Choose safe simple open decisions and record them; use FakeProvider in all automated tests; produce REPORT.md with actual evidence and owner-assigned manual exceptions. This later authorization supersedes the historical stop/approval instructions below. Docker on one VPS, Groq development, DB sessions, one-worker in-process limits, honeypot, local logos and INR are approved.
+
 > Save this file in the repo root as `SPEC.md`. When prompting your coding AI, say: **"Read SPEC.md. Do Phase N only."** Do not paste the whole spec each time.
 >
 > Replace placeholders in `[BRACKETS]` before starting: `[BRAND]`, `[DOMAIN]`, `[DEPLOY_TARGET]`.

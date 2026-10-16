@@ -21,6 +21,7 @@ class DateRange(IntEnum):
 
 
 class Login(Input):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
     email: str = Field(min_length=3, max_length=254)
     password: str = Field(min_length=1, max_length=128)
 
@@ -93,6 +94,7 @@ class StateChange(Input):
 
 
 class UserInput(Input):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
     email: str = Field(pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$", max_length=254)
     password: str = Field(max_length=128)
     role: Literal["admin", "super_admin"]

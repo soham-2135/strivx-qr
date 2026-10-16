@@ -1,12 +1,16 @@
+import base64
+import ipaddress
+import re
 from functools import lru_cache
 from typing import Literal, Self
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file="../.env", extra="ignore")
+    model_config = SettingsConfigDict(env_file="../.env", extra="ignore", hide_input_in_errors=True)
     app_env: Literal["development", "test", "production"] = "development"
     brand: str = "StrivX"
     public_base_url: str = "http://localhost:18080"
@@ -30,8 +34,10 @@ class Settings(BaseSettings):
     generation_slug_limit: int = Field(default=50, ge=1)
     generation_window_seconds: int = Field(default=600, ge=1)
     global_daily_call_limit: int = Field(default=1000, ge=1)
+    resolution_ip_limit: int = Field(default=60, ge=1)
+    resolution_window_seconds: int = Field(default=60, ge=1)
     trusted_proxies: list[str] = []
-    allowed_origins: list[str] = ["http://localhost:5173", "http://localhost:8080"]
+    allowed_origins: list[str] = ["http://localhost:5173", "http://localhost:18080"]
     google_hosts: list[str] = [
         "search.google.com",
         "g.page",
@@ -62,6 +68,46 @@ class Settings(BaseSettings):
                 raise ValueError("Production requires HTTPS PUBLIC_BASE_URL and CONTACT_EMAIL")
             if not self.groq_api_key.get_secret_value():
                 raise ValueError("Production requires GROQ_API_KEY")
+            base = urlsplit(self.public_base_url)
+            if (
+                base.scheme != "https"
+                or not base.hostname
+                or base.username is not None
+                or base.password is not None
+                or base.path not in {"", "/"}
+                or base.query
+                or base.fragment
+                or base.port not in {None, 443}
+            ):
+                raise ValueError("Production PUBLIC_BASE_URL must be an HTTPS origin")
+            try:
+                ipaddress.ip_address(base.hostname)
+            except ValueError:
+                pass
+            else:
+                raise ValueError("Production requires a configured public domain")
+            if "." not in base.hostname or base.hostname.endswith(
+                (".localhost", ".test", ".invalid", ".example")
+            ):
+                raise ValueError("Production requires a configured public domain")
+            origin = f"https://{base.netloc}"
+            if origin not in self.allowed_origins or any(
+                not value.startswith("https://") or value == "*" for value in self.allowed_origins
+            ):
+                raise ValueError(
+                    "Production ALLOWED_ORIGINS must include the HTTPS public origin and no development origins"
+                )
+            if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", self.contact_email):
+                raise ValueError("Production requires a valid CONTACT_EMAIL")
+            if (
+                len(set(self.session_secret.get_secret_value())) < 8
+                or len(set(base64.urlsafe_b64decode(self.totp_encryption_key.get_secret_value())))
+                < 16
+            ):
+                raise ValueError(
+                    "Production requires independent random session and encryption secrets"
+                )
+        self.public_base_url = self.public_base_url.rstrip("/")
         return self
 
 

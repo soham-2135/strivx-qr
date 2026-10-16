@@ -160,7 +160,9 @@ async def logo(
         image.load()
         image.thumbnail((512, 512))
         output = io.BytesIO()
-        image.convert("RGBA").save(output, format="PNG")
+        clean_image = Image.new("RGBA", image.size)
+        clean_image.paste(image.convert("RGBA"))
+        clean_image.save(output, format="PNG")
     except (UnidentifiedImageError, ValueError, OSError, Image.DecompressionBombError) as exc:
         raise HTTPException(422, "invalid_logo") from exc
     key = secrets.token_hex(24) + ".png"

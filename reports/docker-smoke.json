@@ -1,0 +1,66 @@
+{
+  "at_utc": "2026-10-16T12:19:57.974150+00:00",
+  "environment": "local Docker HTTP, not TLS",
+  "provider": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-20b",
+    "key_configured": true
+  },
+  "process_uids": {
+    "backend": 10001,
+    "frontend": 101
+  },
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "headers_verified": true
+    },
+    {
+      "path": "/healthz",
+      "status": 200,
+      "headers_verified": true
+    },
+    {
+      "path": "/readyz",
+      "status": 200,
+      "headers_verified": true
+    },
+    {
+      "path": "/api/v1/public/config",
+      "status": 200,
+      "headers_verified": true
+    },
+    {
+      "path": "/api/v1/public/plans",
+      "status": 200,
+      "headers_verified": true
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "headers_verified": true
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "headers_verified": true
+    },
+    {
+      "path": "/r/unknown234",
+      "status": 200,
+      "headers_verified": true
+    },
+    {
+      "path": "/api/v1/public/r/unknown234",
+      "status": 404,
+      "headers_verified": true
+    },
+    {
+      "path": "/api/v1/admin/businesses",
+      "status": 401,
+      "headers_verified": true
+    }
+  ],
+  "result": "PASS"
+}

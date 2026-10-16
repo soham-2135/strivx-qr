@@ -74,12 +74,14 @@ def main() -> None:
                 "Password (12+ characters): "
             )
             try:
-                payload = UserInput(email=email, password=password, role="super_admin")
+                payload = UserInput(
+                    email=email.strip().lower(), password=password, role="super_admin"
+                )
             except ValidationError:
                 raise SystemExit(
                     "Invalid email/password. Use 12–128 characters and avoid common passwords."
                 ) from None
-            if session.scalar(select(User).where(User.email == email.lower())):
+            if session.scalar(select(User).where(User.email == payload.email.lower())):
                 raise SystemExit("Account already exists.")
             user = User(
                 email=payload.email.lower(),

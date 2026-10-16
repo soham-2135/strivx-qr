@@ -1,0 +1,294 @@
+**********************
+Windows PowerShell transcript start
+Start time: 20261016174958
+Username: SOHAM\wizar
+RunAs User: SOHAM\wizar
+Configuration Name:
+Machine: SOHAM (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1 -Phase 7
+Process ID: 33848
+PSVersion: 5.1.26100.9549
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9549
+BuildVersion: 10.0.26100.9549
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\reports\phase-7.txt
+> uv run --project backend ruff check backend
+All checks passed!
+> uv run --project backend ruff format --check backend
+50 files already formatted
+> uv run --project backend mypy --config-file backend/pyproject.toml backend/app
+Success: no issues found in 33 source files
+> uv run --project backend ruff check --config backend/pyproject.toml scripts
+All checks passed!
+> uv run --project backend ruff format --config backend/pyproject.toml --check scripts
+8 files already formatted
+> uv run python ../scripts/migrate_test.py
+No new upgrade operations detected.
+PostgreSQL test migration upgrade/downgrade/upgrade and metadata check passed
+> uv run pytest -q
+........................................................................ [ 92%]
+......                                                                   [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+78 passed, 1 warning in 36.36s
+> uv build
+Building source distribution...
+running egg_info
+writing strivx_backend.egg-info\PKG-INFO
+writing dependency_links to strivx_backend.egg-info\dependency_links.txt
+writing requirements to strivx_backend.egg-info\requires.txt
+writing top-level names to strivx_backend.egg-info\top_level.txt
+reading manifest file 'strivx_backend.egg-info\SOURCES.txt'
+writing manifest file 'strivx_backend.egg-info\SOURCES.txt'
+running sdist
+running egg_info
+writing strivx_backend.egg-info\PKG-INFO
+writing dependency_links to strivx_backend.egg-info\dependency_links.txt
+writing requirements to strivx_backend.egg-info\requires.txt
+writing top-level names to strivx_backend.egg-info\top_level.txt
+reading manifest file 'strivx_backend.egg-info\SOURCES.txt'
+writing manifest file 'strivx_backend.egg-info\SOURCES.txt'
+running check
+creating strivx_backend-0.1.0
+creating strivx_backend-0.1.0\app
+creating strivx_backend-0.1.0\app\providers
+creating strivx_backend-0.1.0\app\providers\ai
+creating strivx_backend-0.1.0\strivx_backend.egg-info
+creating strivx_backend-0.1.0\tests
+copying files to strivx_backend-0.1.0...
+copying README.md -> strivx_backend-0.1.0
+copying pyproject.toml -> strivx_backend-0.1.0
+copying app\__init__.py -> strivx_backend-0.1.0\app
+copying app\admin_routes.py -> strivx_backend-0.1.0\app
+copying app\auth_routes.py -> strivx_backend-0.1.0\app
+copying app\availability.py -> strivx_backend-0.1.0\app
+copying app\billing_routes.py -> strivx_backend-0.1.0\app
+copying app\billing_schemas.py -> strivx_backend-0.1.0\app
+copying app\body_limit.py -> strivx_backend-0.1.0\app
+copying app\business_service.py -> strivx_backend-0.1.0\app
+copying app\cleanup.py -> strivx_backend-0.1.0\app
+copying app\cli.py -> strivx_backend-0.1.0\app
+copying app\config.py -> strivx_backend-0.1.0\app
+copying app\dashboard_routes.py -> strivx_backend-0.1.0\app
+copying app\db.py -> strivx_backend-0.1.0\app
+copying app\draft_routes.py -> strivx_backend-0.1.0\app
+copying app\draft_service.py -> strivx_backend-0.1.0\app
+copying app\draft_validation.py -> strivx_backend-0.1.0\app
+copying app\limits.py -> strivx_backend-0.1.0\app
+copying app\main.py -> strivx_backend-0.1.0\app
+copying app\models.py -> strivx_backend-0.1.0\app
+copying app\public_routes.py -> strivx_backend-0.1.0\app
+copying app\qr.py -> strivx_backend-0.1.0\app
+copying app\qr_routes.py -> strivx_backend-0.1.0\app
+copying app\schemas.py -> strivx_backend-0.1.0\app
+copying app\security.py -> strivx_backend-0.1.0\app
+copying app\seo_routes.py -> strivx_backend-0.1.0\app
+copying app\usage.py -> strivx_backend-0.1.0\app
+copying app\providers\__init__.py -> strivx_backend-0.1.0\app\providers
+copying app\providers\ai\__init__.py -> strivx_backend-0.1.0\app\providers\ai
+copying app\providers\ai\base.py -> strivx_backend-0.1.0\app\providers\ai
+copying app\providers\ai\factory.py -> strivx_backend-0.1.0\app\providers\ai
+copying app\providers\ai\fake.py -> strivx_backend-0.1.0\app\providers\ai
+copying app\providers\ai\groq.py -> strivx_backend-0.1.0\app\providers\ai
+copying app\providers\ai\prompt.py -> strivx_backend-0.1.0\app\providers\ai
+copying strivx_backend.egg-info\PKG-INFO -> strivx_backend-0.1.0\strivx_backend.egg-info
+copying strivx_backend.egg-info\SOURCES.txt -> strivx_backend-0.1.0\strivx_backend.egg-info
+copying strivx_backend.egg-info\dependency_links.txt -> strivx_backend-0.1.0\strivx_backend.egg-info
+copying strivx_backend.egg-info\requires.txt -> strivx_backend-0.1.0\strivx_backend.egg-info
+copying strivx_backend.egg-info\top_level.txt -> strivx_backend-0.1.0\strivx_backend.egg-info
+copying tests\test_admin.py -> strivx_backend-0.1.0\tests
+copying tests\test_billing.py -> strivx_backend-0.1.0\tests
+copying tests\test_drafts.py -> strivx_backend-0.1.0\tests
+copying tests\test_foundations.py -> strivx_backend-0.1.0\tests
+copying tests\test_hardening.py -> strivx_backend-0.1.0\tests
+copying tests\test_marketing.py -> strivx_backend-0.1.0\tests
+copying tests\test_public_qr.py -> strivx_backend-0.1.0\tests
+Writing strivx_backend-0.1.0\setup.cfg
+Creating tar archive
+removing 'strivx_backend-0.1.0' (and everything under it)
+Building wheel from source distribution...
+running egg_info
+writing strivx_backend.egg-info\PKG-INFO
+writing dependency_links to strivx_backend.egg-info\dependency_links.txt
+writing requirements to strivx_backend.egg-info\requires.txt
+writing top-level names to strivx_backend.egg-info\top_level.txt
+reading manifest file 'strivx_backend.egg-info\SOURCES.txt'
+writing manifest file 'strivx_backend.egg-info\SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build\lib\app
+copying app\admin_routes.py -> build\lib\app
+copying app\auth_routes.py -> build\lib\app
+copying app\availability.py -> build\lib\app
+copying app\billing_routes.py -> build\lib\app
+copying app\billing_schemas.py -> build\lib\app
+copying app\body_limit.py -> build\lib\app
+copying app\business_service.py -> build\lib\app
+copying app\cleanup.py -> build\lib\app
+copying app\cli.py -> build\lib\app
+copying app\config.py -> build\lib\app
+copying app\dashboard_routes.py -> build\lib\app
+copying app\db.py -> build\lib\app
+copying app\draft_routes.py -> build\lib\app
+copying app\draft_service.py -> build\lib\app
+copying app\draft_validation.py -> build\lib\app
+copying app\limits.py -> build\lib\app
+copying app\main.py -> build\lib\app
+copying app\models.py -> build\lib\app
+copying app\public_routes.py -> build\lib\app
+copying app\qr.py -> build\lib\app
+copying app\qr_routes.py -> build\lib\app
+copying app\schemas.py -> build\lib\app
+copying app\security.py -> build\lib\app
+copying app\seo_routes.py -> build\lib\app
+copying app\usage.py -> build\lib\app
+copying app\__init__.py -> build\lib\app
+creating build\lib\app\providers
+copying app\providers\__init__.py -> build\lib\app\providers
+creating build\lib\app\providers\ai
+copying app\providers\ai\base.py -> build\lib\app\providers\ai
+copying app\providers\ai\factory.py -> build\lib\app\providers\ai
+copying app\providers\ai\fake.py -> build\lib\app\providers\ai
+copying app\providers\ai\groq.py -> build\lib\app\providers\ai
+copying app\providers\ai\prompt.py -> build\lib\app\providers\ai
+copying app\providers\ai\__init__.py -> build\lib\app\providers\ai
+running egg_info
+writing strivx_backend.egg-info\PKG-INFO
+writing dependency_links to strivx_backend.egg-info\dependency_links.txt
+writing requirements to strivx_backend.egg-info\requires.txt
+writing top-level names to strivx_backend.egg-info\top_level.txt
+reading manifest file 'strivx_backend.egg-info\SOURCES.txt'
+writing manifest file 'strivx_backend.egg-info\SOURCES.txt'
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\app
+copying build\lib\app\admin_routes.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\auth_routes.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\availability.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\billing_routes.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\billing_schemas.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\body_limit.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\business_service.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\cleanup.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\cli.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\config.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\dashboard_routes.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\db.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\draft_routes.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\draft_service.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\draft_validation.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\limits.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\main.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\models.py -> build\bdist.win-amd64\wheel\.\app
+creating build\bdist.win-amd64\wheel\app\providers
+creating build\bdist.win-amd64\wheel\app\providers\ai
+copying build\lib\app\providers\ai\base.py -> build\bdist.win-amd64\wheel\.\app\providers\ai
+copying build\lib\app\providers\ai\factory.py -> build\bdist.win-amd64\wheel\.\app\providers\ai
+copying build\lib\app\providers\ai\fake.py -> build\bdist.win-amd64\wheel\.\app\providers\ai
+copying build\lib\app\providers\ai\groq.py -> build\bdist.win-amd64\wheel\.\app\providers\ai
+copying build\lib\app\providers\ai\prompt.py -> build\bdist.win-amd64\wheel\.\app\providers\ai
+copying build\lib\app\providers\ai\__init__.py -> build\bdist.win-amd64\wheel\.\app\providers\ai
+copying build\lib\app\providers\__init__.py -> build\bdist.win-amd64\wheel\.\app\providers
+copying build\lib\app\public_routes.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\qr.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\qr_routes.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\schemas.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\security.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\seo_routes.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\usage.py -> build\bdist.win-amd64\wheel\.\app
+copying build\lib\app\__init__.py -> build\bdist.win-amd64\wheel\.\app
+running install_egg_info
+Copying strivx_backend.egg-info to build\bdist.win-amd64\wheel\.\strivx_backend-0.1.0-py3.12.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\strivx_backend-0.1.0.dist-info\WHEEL
+creating 'C:\\Users\\wizar\\OneDrive\\Documents\\ChatGPT\\StrivX QR\\backend\\dist\\.tmp-gj_vacpt\\strivx_backend-0.1.0-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'app/__init__.py'
+adding 'app/admin_routes.py'
+adding 'app/auth_routes.py'
+adding 'app/availability.py'
+adding 'app/billing_routes.py'
+adding 'app/billing_schemas.py'
+adding 'app/body_limit.py'
+adding 'app/business_service.py'
+adding 'app/cleanup.py'
+adding 'app/cli.py'
+adding 'app/config.py'
+adding 'app/dashboard_routes.py'
+adding 'app/db.py'
+adding 'app/draft_routes.py'
+adding 'app/draft_service.py'
+adding 'app/draft_validation.py'
+adding 'app/limits.py'
+adding 'app/main.py'
+adding 'app/models.py'
+adding 'app/public_routes.py'
+adding 'app/qr.py'
+adding 'app/qr_routes.py'
+adding 'app/schemas.py'
+adding 'app/security.py'
+adding 'app/seo_routes.py'
+adding 'app/usage.py'
+adding 'app/providers/__init__.py'
+adding 'app/providers/ai/__init__.py'
+adding 'app/providers/ai/base.py'
+adding 'app/providers/ai/factory.py'
+adding 'app/providers/ai/fake.py'
+adding 'app/providers/ai/groq.py'
+adding 'app/providers/ai/prompt.py'
+adding 'strivx_backend-0.1.0.dist-info/METADATA'
+adding 'strivx_backend-0.1.0.dist-info/WHEEL'
+adding 'strivx_backend-0.1.0.dist-info/top_level.txt'
+adding 'strivx_backend-0.1.0.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+Successfully built dist\strivx_backend-0.1.0.tar.gz
+Successfully built dist\strivx_backend-0.1.0-py3-none-any.whl
+> npm run lint
+
+> strivx-web@0.1.0 lint
+> eslint . && prettier --check src
+
+Checking formatting...
+All matched files use Prettier code style!
+> npm run typecheck
+
+> strivx-web@0.1.0 typecheck
+> tsc --noEmit
+
+> npm run test
+
+> strivx-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 C:/Users/wizar/OneDrive/Documents/ChatGPT/StrivX QR/frontend
+
+
+ Test Files  5 passed (5)
+      Tests  9 passed (9)
+   Start at  17:51:16
+   Duration  2.94s (environment 61%, setup 19%, tests 10%, import 7%, transform 2%)
+
+> npm run build
+
+> strivx-web@0.1.0 build
+> tsc --noEmit && vite build && node scripts/budget.mjs
+
+vite v7.3.7 building client environment for production...
+transforming...
+PS>TerminatingError(): "Failed: npm run build"
+**********************
+Windows PowerShell transcript end
+End time: 20261016175127
+**********************
