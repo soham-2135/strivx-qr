@@ -132,6 +132,9 @@ def create_app() -> FastAPI:
 
     app.include_router(billing_router)
     app.include_router(dashboard_router)
+    from app.seo_routes import router as seo_router
+
+    app.include_router(seo_router)
 
     return app
 

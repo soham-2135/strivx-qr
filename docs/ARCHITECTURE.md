@@ -5,6 +5,8 @@ Updated: 2026-10-16. Scope: SPEC.md, including the requested Groq development ad
 
 ## System and boundaries
 
+Phase 6 implementation: marketing/admin/customer are separate lazy routes; published pricing/config/sectors are safe public APIs. SEO utility routes are proxied by nginx. The bundle gate includes the customer lazy chunk and its shared dependencies, excluding admin-only code. All styling/assets are local; there are no tracking scripts or third-party fonts.
+
 Phase 5 implementation: `billing_routes.py` and `billing_schemas.py` enforce money/status/role rules; PostgreSQL triggers protect verified/void payment history. `dashboard_routes.py` reads aggregate counters. `cleanup.py` owns retention/recovery. Session validation releases its short auth-row lock before business/account/payment transactions, avoiding cross-account lock cycles. Business+audit and billing+audit writes remain atomic.
 
 Phase 4 implementation: `providers/ai/` isolates the SDK; `draft_service.py` owns deadlines/quality retries, `draft_routes.py` owns availability/idempotency/accounting. GenerationKey stores only HMAC/state/date/expiry. The Groq wire schema uses basic object/array/string constraints; Pydantic additionally enforces exactly three and length bounds. Completed response text is never cached. Global daily call reservation is conservative and persistent; in-process HTTP throttles are restart-sensitive.

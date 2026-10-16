@@ -2,6 +2,10 @@
 
 ## Implementation update
 
+Phase 6: set a real CONTACT_EMAIL and PUBLIC_BASE_URL before publishing. Pricing comes only from published plans; no published plans means no pricing section. The app shows the five default sectors after `seed-categories`. Privacy and Terms still display: REQUIRES REVIEW BY A QUALIFIED LAWYER BEFORE LAUNCH. Supply legal identity/contact and obtain applicable-law/provider-processing review before replacing this internal scaffold.
+
+Local preview: http://localhost:18080. This workspace's private .env deliberately uses FakeProvider for keyless preview; it is not production configuration. Run `node scripts/audit-local.mjs http://localhost:18080` from frontend to reproduce the Lighthouse audit after Docker build/start. Chromium must be installed with Playwright first. Raw screenshots/audit artifacts are ignored under reports/raw; the compact scores are tracked.
+
 Phase 5: super-admins configure Plans, then assign explicit UTC subscription validity in each business's Subscription & Payments tab. Record an external payment as pending; verify only after confirming receipt through the bank/UPI/cash process. An ordinary admin can record but cannot verify/void/export/edit plans or subscription validity. A verified entry is corrected by reasoned void plus replacement, never by overwriting financial fields.
 
 Schedule `docker compose exec -T backend .venv/bin/python -m app.cli cleanup` daily using the VPS scheduler. It removes expired metadata/sessions/old login attempts and old aggregates/audits under retention policy, and reconciles stale interrupted generation attempts once. Run manually after an outage as needed. There is no usage_events table because optional raw events were unnecessary. Financial history is retained; consult the launch legal review for required financial-record retention.

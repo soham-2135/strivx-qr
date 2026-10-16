@@ -2,7 +2,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import select
 
@@ -10,11 +10,54 @@ from app.availability import available
 from app.business_service import topic_labels
 from app.config import settings
 from app.limits import limiter
-from app.models import Business, Category
+from app.models import Business, Category, Plan
 from app.security import DB, client_ip, cookie_name, digest
 from app.usage import increment
 
 router = APIRouter(prefix="/api/v1/public", tags=["public"])
+
+
+@router.get("/config")
+def public_config() -> dict[str, Any]:
+    config = settings()
+    return {
+        "brand": config.brand,
+        "contact_email": config.contact_email,
+        "currency": config.default_currency,
+        "ai_provider": config.ai_provider,
+        "development_provider": config.ai_provider == "fake",
+        "public_base_url": config.public_base_url,
+    }
+
+
+@router.get("/plans")
+def published_plans(session: DB, page: int = Query(default=1, ge=1)) -> list[dict[str, Any]]:
+    return [
+        {
+            "name": row.name,
+            "price_minor": row.price_minor,
+            "currency": row.currency,
+            "billing_period": row.billing_period,
+            "monthly_draft_cap": row.monthly_draft_cap,
+        }
+        for row in session.scalars(
+            select(Plan)
+            .where(Plan.published.is_(True))
+            .order_by(Plan.price_minor, Plan.id)
+            .offset((page - 1) * 100)
+            .limit(100)
+        )
+    ]
+
+
+@router.get("/categories")
+def public_categories(session: DB, page: int = Query(default=1, ge=1)) -> list[dict[str, str]]:
+    return [
+        {"key": row.key, "label": row.label}
+        for row in session.scalars(
+            select(Category).order_by(Category.created_at).offset((page - 1) * 100).limit(100)
+        )
+    ]
 
 
 def resolve(session: DB, slug: str) -> Business:

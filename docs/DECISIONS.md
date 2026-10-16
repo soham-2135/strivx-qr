@@ -4,6 +4,10 @@ Updated 2026-10-16. Phase 0 approved; founder authorized Phases 1–7 in one run
 
 ## Implementation decisions (approved scope)
 
+- Phase 6: marketing uses genuine configuration/API data only, no promotional statistics/review examples/testimonials. Empty pricing is hidden; missing onboarding email is disclosed plainly rather than inventing a contact address. The local preview is deliberately keyless FakeProvider development, never a fallback.
+- Legal scaffolds keep the required visible internal TODO. [MeitY’s official DPDP Act page](https://www.meity.gov.in/digital-personal-data-protection-act-2023-4) and [official DPDP Rules 2025 material](https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025-gDOxUjMtQWa?pageTitle=Digital-Personal-Data-Protection-Rules-2025) were checked on 2026-10-16. Applicability/commencement, identity/contact, notices/rights/children/transfers and financial retention need counsel/operator confirmation; no compliance conclusion is asserted.
+- Lighthouse is a development-only verification dependency. Its Windows launcher is replaced by attachment to a working Playwright-managed Chromium. Test TOTP clocks are deterministic only in the isolated harness; the app does not expose a test-clock setting.
+
 - Phase 5: INR/paise is the only supported V1 currency, avoiding incorrect minor-unit conversion for other currencies. Payments use positive strict integer amounts, never floats. Price zero is permitted for explicitly configured plans.
 - Only super-admins edit subscription validity, as a least-privilege billing choice. Recording/verifying payments never silently changes subscriptions. The sole-super-admin self-verification exception is serialized with user administration, warning-logged and audit-flagged.
 - Verified financial fields and voided records are immutable via PostgreSQL triggers, and payment history has no delete operation. CSV strings that could be interpreted as spreadsheet formulas receive a protective apostrophe.

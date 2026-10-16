@@ -1,27 +1,26 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Link, Route, Routes } from "react-router-dom";
 const Admin = lazy(() => import("./admin/Admin"));
 const Customer = lazy(() => import("./customer/Customer"));
-function Home() {
-  return (
-    <main className="container">
-      <p className="eyebrow">STRIVX / FOUNDATIONS</p>
-      <h1>
-        Your experience.
-        <br />
-        Your words.
-      </h1>
-      <p>Review drafting for genuine customer experiences.</p>
-    </main>
-  );
-}
+const Marketing = lazy(() => import("./marketing/Marketing"));
 export default function App() {
   return (
     <Suspense fallback={<p role="status">Loading…</p>}>
       <Routes>
         <Route path="/admin/*" element={<Admin />} />
         <Route path="/r/:slug" element={<Customer />} />
-        <Route path="*" element={<Home />} />
+        <Route path="/" element={<Marketing />} />
+        <Route path="/privacy" element={<Marketing />} />
+        <Route path="/terms" element={<Marketing />} />
+        <Route
+          path="*"
+          element={
+            <main className="container">
+              <h1>Page not found.</h1>
+              <Link to="/">Back to the website</Link>
+            </main>
+          }
+        />
       </Routes>
     </Suspense>
   );

@@ -9,7 +9,9 @@ function totp(secret: string): string {
     (bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)),
   );
   const step = Buffer.alloc(8);
-  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  step.writeBigUInt64BE(
+    BigInt(Math.floor(Number(process.env.E2E_TOTP_TIME) / 30)),
+  );
   const hash = createHmac("sha1", key).update(step).digest();
   const offset = hash[19] & 15;
   return ((hash.readUInt32BE(offset) & 0x7fffffff) % 1000000)

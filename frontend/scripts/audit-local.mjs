@@ -1,0 +1,17 @@
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {spawn} from 'node:child_process';
+import {chromium} from '@playwright/test';
+const url=process.argv[2]??'http://localhost:18080';
+mkdirSync('../reports/raw',{recursive:true});
+const output=resolve('../reports/raw/lighthouse-home.json');
+const browser=await chromium.launch({headless:true,args:['--remote-debugging-port=9223']});
+const status=await new Promise(done=>{const child=spawn(process.execPath,[resolve('node_modules/lighthouse/cli/index.js'),url,'--port=9223','--only-categories=accessibility,seo,performance','--output=json',`--output-path=${output}`,'--quiet'],{stdio:'inherit'});child.on('exit',done);});
+await browser.close();
+if(status!==0)process.exit(status??1);
+const report=JSON.parse(readFileSync(output,'utf8'));
+const scores=Object.fromEntries(Object.entries(report.categories).map(([key,value])=>[key,Math.round(value.score*100)]));
+const failed=Object.values(report.audits).filter(audit=>audit.score!==null&&audit.score<1&&audit.scoreDisplayMode==='binary').map(audit=>({id:audit.id,title:audit.title,description:audit.description,details:audit.details}));
+writeFileSync('../reports/lighthouse-summary.json',JSON.stringify({url,fetchTime:report.fetchTime,lighthouseVersion:report.lighthouseVersion,scores,metrics:{firstContentfulPaint:report.audits['first-contentful-paint']?.numericValue,largestContentfulPaint:report.audits['largest-contentful-paint']?.numericValue},failed},null,2)+'\n');
+console.log(JSON.stringify(scores));
+if(scores.accessibility<95||scores.seo<90)throw new Error('Lighthouse accessibility/SEO gate failed');

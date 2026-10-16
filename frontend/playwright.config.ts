@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import { randomBytes } from "node:crypto";
+process.env.E2E_TOTP_TIME = "1800000000";
 process.env.E2E_PASSWORD ??= randomBytes(24).toString("hex");
 process.env.E2E_TOTP_SECRET ??= Array.from(
   randomBytes(32),

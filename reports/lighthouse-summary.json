@@ -1,0 +1,15 @@
+{
+  "url": "http://localhost:18080",
+  "fetchTime": "2026-10-16T11:29:15.352Z",
+  "lighthouseVersion": "13.5.0",
+  "scores": {
+    "performance": 91,
+    "accessibility": 100,
+    "seo": 100
+  },
+  "metrics": {
+    "firstContentfulPaint": 2628.50875,
+    "largestContentfulPaint": 2838.2104999999997
+  },
+  "failed": []
+}

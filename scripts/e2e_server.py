@@ -43,5 +43,9 @@ with Session(engine()) as session, session.begin():
     session.add(Subscription(business_id=business.id,plan_id=plan.id,status="active",valid_from=now()-timedelta(days=1),valid_until=now()+timedelta(days=30),grace_days=0))
 
 import uvicorn
+import app.auth_routes
+
+# Deterministic E2E clock only: production code never reads these harness variables.
+app.auth_routes.totp_time = lambda: int(os.environ["E2E_TOTP_TIME"])
 
 uvicorn.run("app.main:app", host="127.0.0.1", port=8001, workers=1, access_log=False)

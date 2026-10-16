@@ -10,6 +10,8 @@ Phase 4: an AI provider can return valid JSON containing unusable reviews. Valid
 
 Phase 5: paise are stored as integers so rounding cannot change financial records. Payment status is a human-controlled workflow; a successful form submission means only that a pending entry was saved. A void preserves the original facts and correction trail. Calendar retention periods are applied in PostgreSQL, and recovery changes pending counters once without storing a customer's review.
 
+Phase 6: a lazy route loads only when needed, keeping the customer's bundle separate from administration. Lighthouse measures a particular build/browser/profile; a good score is evidence from that run, not a guarantee for every phone or network. Legal templates and code checks cannot replace legal review or confirm settings in a third-party provider account.
+
 This is a proposed design, not working application code.
 
 **Provider adapter:** the application asks for review drafts through one agreed interface. Groq, Anthropic and the fake test provider translate that request into their own formats. Changing a provider changes configuration and an adapter, without rewriting customer routes or business rules.

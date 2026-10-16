@@ -88,7 +88,7 @@ export default function Admin() {
     return (
       <main className="auth-card">
         <Link to="/" className="wordmark">
-          strivx<span>®</span>
+          strivx<span aria-hidden="true">↗</span>
         </Link>
         <p className="eyebrow">INTERNAL WORKSPACE</p>
         <h1>{identity ? "One more step." : "Welcome back."}</h1>
@@ -180,7 +180,7 @@ export default function Admin() {
     <div className="admin-layout">
       <aside>
         <Link to="/" className="wordmark">
-          strivx<span>®</span>
+          strivx<span aria-hidden="true">↗</span>
         </Link>
         <p className="eyebrow">TEAM WORKSPACE</p>
         <nav aria-label="Administration">
