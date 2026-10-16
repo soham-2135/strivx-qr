@@ -2,6 +2,14 @@
 
 Updated 2026-10-16. Local Docker preview: http://localhost:18080. The founder-supplied key is stored only in ignored `.env`, with Groq selected for development. No app businesses/accounts/plans/payments have been fabricated. No remote VPS deployment or live alert service has been configured.
 
+## Temporary phone access
+
+`localhost` in a QR targets the scanning phone itself. To test the existing app over the Internet without migrating it, run `backend/.venv/Scripts/python.exe scripts/phone_preview.py start` from the repository root. This starts a Cloudflare Quick Tunnel through an allowlisted customer-only nginx proxy, updates only private `.env` PUBLIC_BASE_URL and restarts backend/frontend to refresh generated QR destinations. Auth/admin/docs/internal routes are blocked on the tunnel; use http://localhost:18080/admin on this PC for administration. No inbound firewall ports are opened. No account, business status, plan, subscription or payment is created/activated by this helper.
+
+Current public URL/checks are in reports/phone-access.json; new PNGs are ignored under reports/raw/phone-qr-*.png. Download a fresh QR from the admin QR tab after starting the helper. Previously downloaded localhost QRs cannot change. The app's business slugs stay the same; only this temporary development origin changes. A genuinely inactive business still shows unavailable and exposes no Google destination, as the founder explicitly requested.
+
+Keep the PC awake, online and Docker running. Quick Tunnels have no uptime guarantee and a new tunnel gets a new hostname; never bulk-print these temporary URLs. Stop with `backend/.venv/Scripts/python.exe scripts/phone_preview.py stop`; it stops just the two preview services and restores the previous base URL if the operator has not changed it. Restarting the tunnel requires fresh QR downloads. [Official Quick Tunnel documentation](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/), checked 2026-10-16. This is temporary testing, not ChatGPT hosting or the permanent VPS deployment.
+
 ## Local installation and startup
 
 Requirements: Docker Compose supporting `!reset`, Python 3.12/uv and Node >=22.12. From the root, copy `.env.example` to private `.env`; generate a random PostgreSQL password, >=32 random-character session secret and an independent Fernet key. Set DATABASE_URL to the local loopback PostgreSQL URL on port 54329 for host tools; compose overrides it to `db:5432` inside backend. Never print the env file or use `docker compose config` without `--quiet` in shared logs.

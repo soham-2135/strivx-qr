@@ -1,0 +1,29 @@
+{
+  "at_utc": "2026-10-16T15:16:06.743146+00:00",
+  "public_url": "https://lately-speech-raise-ken.trycloudflare.com",
+  "environment": "temporary Cloudflare Quick Tunnel to local Docker",
+  "admin_routes_blocked": true,
+  "business_records_changed": false,
+  "physical_phone_scan": "pending user check",
+  "businesses": [
+    {
+      "slug": "nstpkr6bvx",
+      "status": "inactive",
+      "available": false,
+      "url": "https://lately-speech-raise-ken.trycloudflare.com/r/nstpkr6bvx",
+      "png_path": "C:\\Users\\wizar\\OneDrive\\Documents\\ChatGPT\\StrivX QR\\reports\\raw\\phone-qr-nstpkr6bvx.png",
+      "qr_decoded": true,
+      "page_status": 200,
+      "api_status": 410
+    }
+  ],
+  "public_login_post_status": 404,
+  "browser_check": {
+    "viewport": "360x800",
+    "public_https_page": 200,
+    "inactive_heading_visible": true,
+    "google_links": 0,
+    "horizontal_overflow": false,
+    "physical_phone": false
+  }
+}

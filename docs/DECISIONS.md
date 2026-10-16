@@ -2,6 +2,8 @@
 
 Updated 2026-10-16. Phase 0 and Phases 1–7 were authorized by the founder in one run. This register supersedes proposals preserved in Git history and the earlier phase reports.
 
+Post-build phone-access decision, 2026-10-16: founder requested mobile QR access and explicitly chose to keep the existing business inactive rather than start a trial. Use a temporary, account-free Cloudflare Quick Tunnel through a customer-route allowlist; block admin/auth/internal routes publicly and keep local admin access. Update only the ignored local PUBLIC_BASE_URL so QR downloads encode reachable HTTPS rather than localhost. No production migration, business activation or financial records. The PC/tunnel must stay running; new tunnel origins require new QR downloads. Preserve the original permanent-VPS launch plan. See RUNBOOK temporary phone access and reports/phone-access.json for actual checks.
+
 | Decision | Choice and reason |
 | --- | --- |
 | Deploy | Docker on one VPS, one backend process/worker. No Redis, queues, Kubernetes or owner accounts in V1. VPS vendor/region/domain remain founder choices before launch. |
