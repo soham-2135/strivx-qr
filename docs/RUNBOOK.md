@@ -134,3 +134,7 @@ Apply backed-up migration batch2_customer_sessions before new backend startup. C
 ## Custom sectors
 
 Apply backed-up migration batch2_custom_sectors. In admin Sectors, enter a name/optional description, request suggestions if desired, edit topics/attributes/guidance and tick approval before saving. Up to 12 distinct topics plus attributes combined, 40 characters each; guidance/description max 500. Select the saved sector when creating/editing a business. Guidance cannot override rating integrity or invent experience. SECTOR_SUGGESTIONS_DAILY_LIMIT defaults 10 per admin/UTC day and failed suggestions count. Manual settings remain available when AI fails. Verify the real configured provider separately before claiming live suggestion quality. No V2 owner flow is included.
+
+## Storage deployment check
+
+See STORAGE.md. Confirm the persistent logos named volume is mounted at /data/logos before serving customers; back it up separately and never remove volumes during image rollback. No S3/R2 settings or memory backend are implemented. Existing private backup tooling includes logos; the actual VPS schedule and off-host recovery still require operator verification.

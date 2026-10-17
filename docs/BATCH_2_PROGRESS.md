@@ -75,3 +75,9 @@ Migration: batch2_custom_sectors, additive defaults for existing rows. Suggestio
 Phase 7 documentation repair: an old Windows-encoded apostrophe appended to ARCHITECTURE.md in an earlier shell edit prevented a UTF-8 read. The affected document was normalized to UTF-8 without changing its content, and the interrupted documentation append was completed. Application source was unaffected.
 
 Phase 7 final gate PASS: 134 backend tests (72.46s), 11 frontend tests, 3 E2E (16.3s), full lint/type/migration/build checks; customer gzip 99,588/153,600 bytes. Initial full run passed all backend tests but frontend Prettier found newly edited api.ts; formatting was corrected and the full gate repeated. Both transcripts are preserved; no test skipped/deleted. No live sector-provider quality or production model-access test is claimed.
+
+## Phase 8: storage finding
+
+Re-inspection confirmed the named strivxqr_logos volume mounted at /data/logos. Existing protected/reencoded PNG upload and strict public-key reads remain intact; QR downloads are generated on demand. The approved single-VPS architecture needs no S3/R2 backend or boto3 dependency. docs/STORAGE.md records exact inspection output, existing tests, backup requirements, unsupported object-storage variables and what a later multi-host migration would require. No source, schema, environment or stored asset change in this phase.
+
+Phase 8 final gate PASS: 134 backend tests (77.56s), 11 frontend tests, 3 E2E (17.6s), all lint/type/migration/build checks; customer gzip 99,588/153,600 bytes. Storage remains the verified existing volume; no application schema or file-store migration, no S3 smoke claim.

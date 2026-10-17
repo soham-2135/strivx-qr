@@ -81,3 +81,7 @@ Anonymous customer sessions are essential abuse signals, not authentication or u
 ## Batch 2 Phase 7 decisions
 
 Custom sectors are internal-admin data, not new code branches or owner self-service. Topics and attributes share the existing 12-chip business-topic list. Approved writing guidance stays untrusted context under fixed integrity rules. Suggestion calls have a separate per-admin daily allowance (10), one-call timeout and provider-call cost guard; they never spend customer three-draft success slots. Existing five categories and immutable business QR slugs are preserved. Human review is required; no fake development suggestions may be persisted as real live data.
+
+## Batch 2 Phase 8 decisions
+
+Retain persistent local logo volume; on-demand QR bytes do not need object storage. Do not add a memory/S3 selector, boto3 or R2 account merely to satisfy optional infrastructure. No memory production backend exists. Document unsupported S3 settings and future migration requirements in STORAGE.md. Keep off-host backup/restore as a production gate.
