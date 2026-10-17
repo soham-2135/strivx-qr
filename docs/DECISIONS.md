@@ -57,3 +57,7 @@ Official documents checked on 2026-10-16:
 - [MeitY DPDP Act page](https://www.meity.gov.in/digital-personal-data-protection-act-2023-4) and [DPDP Rules material](https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025-gDOxUjMtQWa?pageTitle=Digital-Personal-Data-Protection-Rules-2025). Counsel must determine applicability/commencement, notices/rights/children/transfers and retention for the actual launch. No compliance conclusion is asserted.
 
 Outstanding founder decisions are launch identity/domain/contact, VPS/vendor/region, intended languages/peak traffic, production AI provider and its account controls. None prevent local implementation; all prevent a claimed production launch.
+
+## Batch 2 Phase 2 implementation
+
+Approval received 2026-10-17. OpenAI REST adapter uses the existing httpx dependency; Groq keeps its existing SDK and JSON schema settings. Production requires explicit OpenAI model/key, with no fallback. Ambiguous billed outcomes are not automatically retried. Content-free attempt/token telemetry goes to JSON logs, not customer-data tables. Adapter unit tests mock transports/SDK; app-flow tests use FakeProvider. No credentialed OpenAI smoke run or production model/account access is claimed. See BATCH_2_PROGRESS.md and phase-2 transcripts.

@@ -12,6 +12,7 @@ services:
     restart: unless-stopped
     environment:
       APP_ENV: production
+      AI_PROVIDER: openai
       WEB_CONCURRENCY: "1"
       TRUSTED_PROXIES: '["172.30.71.3"]'
     networks:

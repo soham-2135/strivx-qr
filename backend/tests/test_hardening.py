@@ -28,13 +28,14 @@ def test_production_configuration_fails_without_exposing_values():
     assert sentinel not in str(failure.value)
     valid = dict(
         app_env="production",
-        ai_provider="groq",
+        ai_provider="openai",
+        ai_model="configured-json-model",
         public_base_url="https://reviews.business.co.in",
         allowed_origins=["https://reviews.business.co.in"],
         contact_email="team@business.co.in",
         session_secret="".join(str(uuid.uuid4()) for _ in range(2)),
         totp_encryption_key=Fernet.generate_key().decode(),
-        groq_api_key="synthetic-test-value-no-network",
+        openai_api_key="synthetic-test-value-no-network",
     )
     assert Settings(**valid).app_env == "production"
     for changes in [

@@ -1,0 +1,462 @@
+**********************
+Windows PowerShell transcript start
+Start time: 20261017142254
+Username: SOHAM\wizar
+RunAs User: SOHAM\wizar
+Configuration Name:
+Machine: SOHAM (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1 -Phase 2 -Batch2
+Process ID: 27960
+PSVersion: 5.1.26100.9549
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9549
+BuildVersion: 10.0.26100.9549
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\reports\batch-2-phase-2.txt
+> C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\backend\.venv\Scripts\python.exe scripts/batch2_backup.py 2
+{"at_utc": "20261017T085255511964Z", "phase": 2, "database": "strivx", "path": "C:\\Users\\wizar\\OneDrive\\Documents\\ChatGPT\\StrivX QR\\reports\\raw\\batch-2-phase-2-20261017T085255511964Z.dump", "bytes": 48365, "sha256": "7d9bac71ba7345ab8bb0cd9f6cc521ece2e8c4a3625e34e56b6e67c7c90e382f", "archive_list_verified": true, "restore_instructions": "docs/BATCH_2_PHASE_1_AUDIT.md; restore into a new empty database using binary stdin, validate, then switch connection; preserve original DB and separately back up logos/secrets"}
+> uv run --project backend ruff check backend
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\alembic\versions\14457ceebcf9_public_subscription_usage.py:3:1
+  |
+1 |   """public_subscription_usage"""
+2 |
+3 | / import sqlalchemy as sa
+4 | | from alembic import op
+  | |______________________^
+5 |
+6 |   revision = "14457ceebcf9"
+  |
+help: Organize imports
+  |
+3 | import sqlalchemy as sa
+4 +
+5 | from alembic import op
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\alembic\versions\3f15aef89592_payments.py:3:1
+  |
+1 |   """payments"""
+2 |
+3 | / import sqlalchemy as sa
+4 | | from alembic import op
+  | |______________________^
+5 |
+6 |   revision = "3f15aef89592"
+  |
+help: Organize imports
+  |
+3 | import sqlalchemy as sa
+4 +
+5 | from alembic import op
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\alembic\versions\6bb9a9985c0c_generation_accounting.py:3:1
+  |
+1 |   """generation_accounting"""
+2 |
+3 | / import sqlalchemy as sa
+4 | | from alembic import op
+  | |______________________^
+5 |
+6 |   revision = "6bb9a9985c0c"
+  |
+help: Organize imports
+  |
+3 | import sqlalchemy as sa
+4 +
+5 | from alembic import op
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\alembic\versions\7220ecb0bc62_auth_sessions.py:3:1
+  |
+1 |   """auth_sessions"""
+2 |
+3 | / import sqlalchemy as sa
+4 | | from alembic import op
+  | |______________________^
+5 |
+6 |   revision = "7220ecb0bc62"
+  |
+help: Organize imports
+  |
+3 | import sqlalchemy as sa
+4 +
+5 | from alembic import op
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\alembic\versions\b5c14453c79b_foundations.py:3:1
+  |
+1 |   """foundations"""
+2 |
+3 | / import sqlalchemy as sa
+4 | | from alembic import op
+  | |______________________^
+5 |
+6 |   revision = "b5c14453c79b"
+  |
+help: Organize imports
+  |
+3 | import sqlalchemy as sa
+4 +
+5 | from alembic import op
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\tests\conftest.py:29:5
+   |
+27 |   @pytest.fixture(autouse=True)
+28 |   def clean_database():
+29 | /     from app.db import engine
+30 | |     from app.limits import limiter
+31 | |     from app.models import Base
+32 | |     from sqlalchemy import text
+   | |_______________________________^
+33 |
+34 |       limiter.buckets.clear()
+   |
+help: Organize imports
+   |
+28 | def clean_database():
+29 +     from sqlalchemy import text
+30 +
+31 |     from app.db import engine
+32 |     from app.limits import limiter
+33 |     from app.models import Base
+   -     from sqlalchemy import text
+34 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\tests\conftest.py:46:5
+   |
+44 |   @pytest.fixture
+45 |   def admin_client(client, monkeypatch):
+46 | /     import pyotp
+47 | |     from app.cli import seed_categories
+48 | |     from app.db import engine
+49 | |     from app.models import User
+50 | |     from app.security import password_hasher
+51 | |     from sqlalchemy.orm import Session
+   | |______________________________________^
+52 |
+53 |       monkeypatch.setattr("app.auth_routes.totp_time", lambda: 1_800_000_000)
+   |
+help: Organize imports
+   |
+46 |     import pyotp
+47 +     from sqlalchemy.orm import Session
+48 +
+49 |     from app.cli import seed_categories
+50 |     from app.db import engine
+51 |     from app.models import User
+52 |     from app.security import password_hasher
+   -     from sqlalchemy.orm import Session
+53 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> backend\tests\conftest.py:96:5
+    |
+ 94 |   @pytest.fixture
+ 95 |   def available_business(admin_client, business_payload):
+ 96 | /     import uuid
+ 97 | |     from datetime import timedelta
+ 98 | |
+ 99 | |     from app.db import engine
+100 | |     from app.models import Plan, Subscription, now
+101 | |     from sqlalchemy.orm import Session
+    | |______________________________________^
+102 |
+103 |       result = admin_client.post(
+    |
+help: Organize imports
+    |
+98  |
+99  +     from sqlalchemy.orm import Session
+100 +
+101 |     from app.db import engine
+102 |     from app.models import Plan, Subscription, now
+    -     from sqlalchemy.orm import Session
+103 |
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\tests\test_admin.py:1:1
+   |
+ 1 | / import io
+ 2 | | import uuid
+ 3 | | from datetime import timedelta
+ 4 | |
+ 5 | | import pytest
+ 6 | | from app.db import engine
+ 7 | | from app.models import Audit, Category, DefaultTopic, User, UserSession, now
+ 8 | | from app.schemas import google_url
+ 9 | | from PIL import Image
+10 | | from sqlalchemy import select
+11 | | from sqlalchemy.orm import Session
+   | |__________________________________^
+help: Organize imports
+   |
+5  | import pytest
+   - from app.db import engine
+   - from app.models import Audit, Category, DefaultTopic, User, UserSession, now
+   - from app.schemas import google_url
+6  | from PIL import Image
+7  | from sqlalchemy import select
+8  | from sqlalchemy.orm import Session
+9  |
+10 + from app.db import engine
+11 + from app.models import Audit, Category, DefaultTopic, User, UserSession, now
+12 + from app.schemas import google_url
+13 +
+14 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\tests\test_billing.py:1:1
+   |
+ 1 | / import csv
+ 2 | | import io
+ 3 | | import uuid
+ 4 | | from datetime import timedelta
+ 5 | |
+ 6 | | import pytest
+ 7 | | from app.cleanup import cleanup
+ 8 | | from app.db import engine
+ 9 | | from app.models import Audit, GenerationKey, LoginAttempt, UsageDaily, User, now
+10 | | from sqlalchemy import select, text
+11 | | from sqlalchemy.exc import DBAPIError
+12 | | from sqlalchemy.orm import Session
+   | |__________________________________^
+help: Organize imports
+   |
+6  | import pytest
+   - from app.cleanup import cleanup
+   - from app.db import engine
+   - from app.models import Audit, GenerationKey, LoginAttempt, UsageDaily, User, now
+7  | from sqlalchemy import select, text
+8  | from sqlalchemy.exc import DBAPIError
+9  | from sqlalchemy.orm import Session
+10 |
+11 + from app.cleanup import cleanup
+12 + from app.db import engine
+13 + from app.models import Audit, GenerationKey, LoginAttempt, UsageDaily, User, now
+14 +
+15 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\tests\test_drafts.py:1:1
+   |
+ 1 | / import asyncio
+ 2 | | import copy
+ 3 | | import json
+ 4 | | import logging
+ 5 | | import uuid
+ 6 | | from concurrent.futures import ThreadPoolExecutor
+ 7 | |
+ 8 | | import pytest
+ 9 | | from app.config import settings
+10 | | from app.db import engine
+11 | | from app.draft_service import generate
+12 | | from app.draft_validation import validate
+13 | | from app.models import GenerationKey, GlobalBudget, Plan, UsageDaily
+14 | | from app.providers.ai.base import DraftRequest, ProviderError
+15 | | from app.providers.ai.factory import get_provider
+16 | | from app.providers.ai.fake import FIXTURE_DRAFTS, FakeProvider
+17 | | from app.providers.ai.prompt import PROMPT_VERSION, SYSTEM_PROMPT, user_data
+18 | | from fastapi.testclient import TestClient
+19 | | from sqlalchemy import select
+20 | | from sqlalchemy.orm import Session
+   | |__________________________________^
+help: Organize imports
+   |
+8  | import pytest
+9  + from fastapi.testclient import TestClient
+10 + from sqlalchemy import select
+11 + from sqlalchemy.orm import Session
+12 +
+13 | from app.config import settings
+--------------------------------------------------------------------------------
+21 | from app.providers.ai.prompt import PROMPT_VERSION, SYSTEM_PROMPT, user_data
+   - from fastapi.testclient import TestClient
+   - from sqlalchemy import select
+   - from sqlalchemy.orm import Session
+22 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\tests\test_foundations.py:1:1
+  |
+1 | / import pytest
+2 | | from app.config import Settings
+3 | | from pydantic import ValidationError
+  | |____________________________________^
+help: Organize imports
+  |
+1 | import pytest
+  - from app.config import Settings
+2 | from pydantic import ValidationError
+3 |
+4 + from app.config import Settings
+5 +
+6 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\tests\test_hardening.py:1:1
+   |
+ 1 | / import json
+ 2 | | import time
+ 3 | | import uuid
+ 4 | | from collections import Counter
+ 5 | | from concurrent.futures import ThreadPoolExecutor
+ 6 | |
+ 7 | | import pytest
+ 8 | | from app.config import Settings, settings
+ 9 | | from app.db import engine
+10 | | from app.draft_validation import words
+11 | | from app.models import GenerationKey, UsageDaily
+12 | | from app.providers.ai.factory import get_provider
+13 | | from app.providers.ai.fake import FakeProvider
+14 | | from app.security import client_ip, validate_password
+15 | | from cryptography.fernet import Fernet
+16 | | from fastapi.testclient import TestClient
+17 | | from pydantic import ValidationError
+18 | | from sqlalchemy import select
+19 | | from sqlalchemy.orm import Session
+20 | | from starlette.requests import Request
+   | |______________________________________^
+help: Organize imports
+   |
+7  | import pytest
+8  + from cryptography.fernet import Fernet
+9  + from fastapi.testclient import TestClient
+10 + from pydantic import ValidationError
+11 + from sqlalchemy import select
+12 + from sqlalchemy.orm import Session
+13 + from starlette.requests import Request
+14 +
+15 | from app.config import Settings, settings
+--------------------------------------------------------------------------------
+21 | from app.security import client_ip, validate_password
+   - from cryptography.fernet import Fernet
+   - from fastapi.testclient import TestClient
+   - from pydantic import ValidationError
+   - from sqlalchemy import select
+   - from sqlalchemy.orm import Session
+   - from starlette.requests import Request
+22 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\tests\test_marketing.py:5:5
+  |
+4 |   def test_published_pricing_and_public_config(client):
+5 | /     from app.db import engine
+6 | |     from sqlalchemy.orm import Session
+  | |______________________________________^
+7 |
+8 |       assert client.get("/api/v1/public/plans").json() == []
+  |
+help: Organize imports
+  |
+4 | def test_published_pricing_and_public_config(client):
+  -     from app.db import engine
+5 |     from sqlalchemy.orm import Session
+6 |
+7 +     from app.db import engine
+8 +
+9 |     assert client.get("/api/v1/public/plans").json() == []
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\tests\test_providers.py:1:1
+   |
+ 1 | / import asyncio
+ 2 | | import json
+ 3 | | import logging
+ 4 | | from types import SimpleNamespace
+ 5 | | from unittest.mock import AsyncMock
+ 6 | |
+ 7 | | import httpx
+ 8 | | import pytest
+ 9 | | from app.config import Settings, settings
+10 | | from app.draft_service import generate
+11 | | from app.providers.ai.base import DraftRequest, ProviderError
+12 | | from app.providers.ai.fake import FIXTURE_DRAFTS, FakeProvider
+13 | | from app.providers.ai.groq import GroqProvider
+14 | | from app.providers.ai.openai import OpenAIProvider
+15 | | from groq import APIStatusError
+   | |_______________________________^
+help: Organize imports
+   |
+8  | import pytest
+9  + from groq import APIStatusError
+10 +
+11 | from app.config import Settings, settings
+--------------------------------------------------------------------------------
+16 | from app.providers.ai.openai import OpenAIProvider
+   - from groq import APIStatusError
+17 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\tests\test_public_qr.py:1:1
+   |
+ 1 | / import io
+ 2 | | import uuid
+ 3 | | from concurrent.futures import ThreadPoolExecutor
+ 4 | | from datetime import UTC, datetime, timedelta
+ 5 | |
+ 6 | | import cv2
+ 7 | | import numpy as np
+ 8 | | import pytest
+ 9 | | from app.availability import effective
+10 | | from app.db import engine
+11 | | from app.limits import Limiter
+12 | | from app.models import Business, Plan, Subscription, UsageDaily, now
+13 | | from app.qr import generate, payload
+14 | | from app.usage import increment
+15 | | from fastapi import HTTPException
+16 | | from fastapi.testclient import TestClient
+17 | | from PIL import Image
+18 | | from sqlalchemy import select
+19 | | from sqlalchemy.orm import Session
+   | |__________________________________^
+help: Organize imports
+   |
+8  | import pytest
+9  + from fastapi import HTTPException
+10 + from fastapi.testclient import TestClient
+11 + from PIL import Image
+12 + from sqlalchemy import select
+13 + from sqlalchemy.orm import Session
+14 +
+15 | from app.availability import effective
+--------------------------------------------------------------------------------
+20 | from app.usage import increment
+   - from fastapi import HTTPException
+   - from fastapi.testclient import TestClient
+   - from PIL import Image
+   - from sqlalchemy import select
+   - from sqlalchemy.orm import Session
+21 |
+   |
+
+Found 16 errors.
+[*] 16 fixable with `--fix`.
+PS>TerminatingError(): "Failed: uv run --project backend ruff check backend"
+**********************
+Windows PowerShell transcript end
+End time: 20261017142258
+**********************

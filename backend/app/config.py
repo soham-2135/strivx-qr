@@ -19,9 +19,10 @@ class Settings(BaseSettings):
     database_url: SecretStr
     session_secret: SecretStr
     totp_encryption_key: SecretStr
-    ai_provider: Literal["groq", "fake"] = "groq"
+    ai_provider: Literal["groq", "openai", "fake"] = "groq"
     ai_model: str = "openai/gpt-oss-20b"
     groq_api_key: SecretStr = SecretStr("")
+    openai_api_key: SecretStr = SecretStr("")
     session_idle_minutes: int = Field(default=30, ge=1, le=1440)
     session_absolute_hours: int = Field(default=12, ge=1, le=168)
     ai_max_attempts: int = Field(default=3, ge=1, le=3)
@@ -66,8 +67,10 @@ class Settings(BaseSettings):
                 raise ValueError("Fake provider and demo data are forbidden in production")
             if not self.public_base_url.startswith("https://") or not self.contact_email:
                 raise ValueError("Production requires HTTPS PUBLIC_BASE_URL and CONTACT_EMAIL")
-            if not self.groq_api_key.get_secret_value():
-                raise ValueError("Production requires GROQ_API_KEY")
+            if self.ai_provider != "openai" or not self.openai_api_key.get_secret_value():
+                raise ValueError("Production requires AI_PROVIDER=openai and OPENAI_API_KEY")
+            if "ai_model" not in self.model_fields_set or self.ai_model.startswith("openai/"):
+                raise ValueError("Production requires an explicit OpenAI AI_MODEL")
             base = urlsplit(self.public_base_url)
             if (
                 base.scheme != "https"

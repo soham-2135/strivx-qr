@@ -37,9 +37,9 @@ class GroqProvider:
                 stream=False,
             )
         except APITimeoutError:
-            raise ProviderError("provider_timeout", transient=True) from None
+            raise ProviderError("provider_timeout") from None
         except APIConnectionError:
-            raise ProviderError("provider_connection", transient=True) from None
+            raise ProviderError("provider_connection") from None
         except APIStatusError as exc:
             delay = 0.0
             if exc.status_code == 429:
@@ -48,8 +48,12 @@ class GroqProvider:
                 except ValueError:
                     pass
             raise ProviderError(
-                "provider_rate_limited" if exc.status_code == 429 else "provider_failed",
-                transient=exc.status_code == 429 or exc.status_code >= 500,
+                "provider_credentials"
+                if exc.status_code in {401, 403}
+                else "provider_rate_limited"
+                if exc.status_code == 429
+                else "provider_failed",
+                transient=exc.status_code == 429,
                 retry_after=delay,
             ) from None
         if (
@@ -58,4 +62,9 @@ class GroqProvider:
             or not result.choices[0].message.content
         ):
             raise ProviderError("invalid_output")
-        return RawDrafts(result.choices[0].message.content)
+        usage = result.usage
+        return RawDrafts(
+            result.choices[0].message.content,
+            usage.prompt_tokens if usage else None,
+            usage.completion_tokens if usage else None,
+        )

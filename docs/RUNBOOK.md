@@ -61,7 +61,7 @@ From frontend: `node scripts/audit-local.mjs http://localhost:18080` reproduces 
 
 Founder supplies real domain/contact/legal identity, VPS access, region and separate low-spend staging Groq credentials. Initial sizing assumption: 2 vCPU/2 GiB RAM, adequate disk plus backup space. It is not a measured capacity claim. Use separate staging checkout/project/database/volumes/domain/keys; never run tests against production.
 
-Install Docker and host Caddy, restrict inbound ports to SSH/80/443, maintain host updates/time synchronization and a non-root operator account. Store checkout at `/opt/strivx`, `.env` mode 600. Build immutable images and keep the previous image references. Set BACKEND_IMAGE/FRONTEND_IMAGE to version tags/digests; set APP_ENV=production, real HTTPS PUBLIC_BASE_URL, real CONTACT_EMAIL, ALLOWED_ORIGINS containing only the real HTTPS origin, AI_PROVIDER=groq, independent random secrets, WEB_CONCURRENCY=1. Confirm provider ZDR/no-training and spend controls before customer input.
+Install Docker and host Caddy, restrict inbound ports to SSH/80/443, maintain host updates/time synchronization and a non-root operator account. Store checkout at `/opt/strivx`, `.env` mode 600. Build immutable images and keep the previous image references. Set BACKEND_IMAGE/FRONTEND_IMAGE to version tags/digests; set APP_ENV=production, real HTTPS PUBLIC_BASE_URL, real CONTACT_EMAIL, ALLOWED_ORIGINS containing only the real HTTPS origin, AI_PROVIDER=openai, explicit supported AI_MODEL and OPENAI_API_KEY, independent random secrets, WEB_CONCURRENCY=1. Groq is for development; the production provider is OpenAI under the approved batch-2 decision. Confirm provider ZDR/no-training and spend controls before customer input.
 
 Use the supplied override:
 

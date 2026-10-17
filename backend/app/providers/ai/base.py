@@ -50,6 +50,8 @@ class DraftRequest:
 @dataclass(frozen=True)
 class RawDrafts:
     content: str
+    input_tokens: int | None = None
+    output_tokens: int | None = None
 
 
 class ProviderError(Exception):

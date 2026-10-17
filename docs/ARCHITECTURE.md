@@ -46,3 +46,5 @@ erDiagram
 Global daily budget is a separate date-keyed table. Every business-scoped query filters business UUID. No owner API exists in V1. V2 should introduce a single membership permission dependency at the API boundary, then constrain all owner queries to the authorized business. Required V2 negative test sketch: create owners A/B and businesses A/B, authenticate A, request/update/export B by known UUID, expect 403/404 and no data/count changes; run across every owner route. This is a design sketch, not a claimed V1 owner isolation test.
 
 Migration changes are explicit deploy steps; never automatic on worker startup. Tests enforce separate database names and only FakeProvider. Live Groq acceptance is an explicit standalone, synthetic-input script outside automated tests. See REPORT.md for measured evidence and outstanding deployment gates.
+
+Batch 2 Phase 2: provider factory now supports OpenAI as well as Groq/Fake. OpenAI uses httpx REST; all draft output passes the same validation. Per-attempt safe JSON telemetry carries provider/model/latency/outcome and available tokens. The customer response schema is unchanged.

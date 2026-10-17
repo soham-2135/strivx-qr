@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][int]$Phase)
+param([Parameter(Mandatory=$true)][int]$Phase, [switch]$Batch2)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -7,6 +7,10 @@ New-Item -ItemType Directory -Force .pytest-tmp | Out-Null
 $env:PYTEST_DEBUG_TEMPROOT = Join-Path $repoRoot '.pytest-tmp'
 New-Item -ItemType Directory -Force reports | Out-Null
 $logFile = Join-Path $repoRoot "reports/phase-$Phase.txt"
+if ($Batch2) { $logFile = Join-Path $repoRoot "reports/batch-2-phase-$Phase.txt" }
+if (Test-Path -LiteralPath $logFile) { Copy-Item -LiteralPath $logFile -Destination ($logFile + '.' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfff') + '.previous.txt') }
+$mobilePath = Join-Path $repoRoot 'reports/customer-mobile.json'
+$priorMobile = if ($Batch2 -and (Test-Path -LiteralPath $mobilePath)) { [System.IO.File]::ReadAllBytes($mobilePath) } else { $null }
 $python = Join-Path $repoRoot 'backend/.venv/Scripts/python.exe'
 $runner = Join-Path $repoRoot 'scripts/run_checked.py'
 function Invoke-Checked([string[]]$Command) {
@@ -16,6 +20,7 @@ function Invoke-Checked([string[]]$Command) {
 }
 Start-Transcript -Path $logFile -Force
 try {
+    if ($Batch2) { Invoke-Checked -Command @($python, 'scripts/batch2_backup.py', [string]$Phase) }
     $commands = @(
         @('uv', 'run', '--project', 'backend', 'ruff', 'check', 'backend'),
         @('uv', 'run', '--project', 'backend', 'ruff', 'format', '--check', 'backend'),
@@ -37,6 +42,10 @@ try {
     } finally { Pop-Location }
     Write-Output "PHASE ${Phase}: ALL LOCAL CHECKS PASSED"
 } finally {
+    if ($Batch2 -and $null -ne $priorMobile) {
+        Copy-Item -LiteralPath $mobilePath -Destination (Join-Path $repoRoot "reports/batch-2-phase-$Phase-mobile.json")
+        [System.IO.File]::WriteAllBytes($mobilePath, $priorMobile)
+    }
     Stop-Transcript
     $normalized = (Get-Content $logFile | ForEach-Object { $_.TrimEnd() }) -join "`n"
     [System.IO.File]::WriteAllText($logFile, $normalized + "`n")

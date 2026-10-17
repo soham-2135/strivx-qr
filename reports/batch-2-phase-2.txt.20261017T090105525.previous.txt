@@ -1,0 +1,64 @@
+**********************
+Windows PowerShell transcript start
+Start time: 20261017142537
+Username: SOHAM\wizar
+RunAs User: SOHAM\wizar
+Configuration Name:
+Machine: SOHAM (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1 -Phase 2 -Batch2
+Process ID: 15920
+PSVersion: 5.1.26100.9549
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9549
+BuildVersion: 10.0.26100.9549
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\reports\batch-2-phase-2.txt
+> C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\backend\.venv\Scripts\python.exe scripts/batch2_backup.py 2
+{"at_utc": "20261017T085538786227Z", "phase": 2, "database": "strivx", "path": "C:\\Users\\wizar\\OneDrive\\Documents\\ChatGPT\\StrivX QR\\reports\\raw\\batch-2-phase-2-20261017T085538786227Z.dump", "bytes": 48365, "sha256": "46e0ec9763721bbccef8f571f013486b549c69bbf4161ff7a7f1def99fec094f", "archive_list_verified": true, "restore_instructions": "docs/BATCH_2_PHASE_1_AUDIT.md; restore into a new empty database using binary stdin, validate, then switch connection; preserve original DB and separately back up logos/secrets"}
+> uv run --project backend ruff check backend
+All checks passed!
+> uv run --project backend ruff format --check backend
+52 files already formatted
+> uv run --project backend mypy --config-file backend/pyproject.toml backend/app
+Success: no issues found in 34 source files
+> uv run --project backend ruff check --config backend/pyproject.toml scripts
+All checks passed!
+> uv run --project backend ruff format --config backend/pyproject.toml --check scripts
+10 files already formatted
+> uv run python ../scripts/migrate_test.py
+No new upgrade operations detected.
+PostgreSQL test migration upgrade/downgrade/upgrade and metadata check passed
+> uv run pytest -q
+........................................................................ [ 76%]
+......................                                                   [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+94 passed, 1 warning in 61.27s (0:01:01)
+> uv build
+Building source distribution...
+WARN Retry attempt #0. Sleeping 437.8055ms before the next attempt
+WARN Retry attempt #1. Sleeping 1.8247289s before the next attempt
+WARN Retry attempt #2. Sleeping 1.943419s before the next attempt
+  × Failed to build `C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX
+  │ QR\backend`
+  ├─▶ Failed to resolve requirements from `build-system.requires`
+  ├─▶ No solution found when resolving: `setuptools>=75`
+  ├─▶ Request failed after 3 retries
+  ├─▶ Failed to fetch: `https://pypi.org/simple/setuptools/`
+  ├─▶ error sending request for url (https://pypi.org/simple/setuptools/)
+  ├─▶ client error (Connect)
+  ├─▶ dns error
+  ╰─▶ No such host is known. (os error 11001)
+PS>TerminatingError(): "Failed: uv build"
+**********************
+Windows PowerShell transcript end
+End time: 20261017142657
+**********************
