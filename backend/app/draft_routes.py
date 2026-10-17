@@ -9,10 +9,12 @@ from pydantic import Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
 
+from app.abuse import check as check_risk
 from app.availability import available
 from app.business_service import topic_labels
 from app.config import settings
 from app.draft_service import generate
+from app.ip_risk import IPRiskProvider, get_risk_provider
 from app.limits import limiter
 from app.models import (
     Business,
@@ -52,6 +54,11 @@ def preflight(slug: str, payload: GenerationInput, session: DB, key: uuid.UUID) 
     business = resolve(session, slug)
     if not available(session, business):
         raise HTTPException(410, "business_unavailable")
+    allowed = topic_labels(session, business.id)
+    if len(payload.topics) != len(set(payload.topics)) or any(
+        topic not in allowed for topic in payload.topics
+    ):
+        raise HTTPException(422, "invalid_input")
     previous = session.get(GenerationKey, (business.id, key))
     if previous:
         fingerprint = digest(payload.model_dump_json(exclude={"turnstile_token"}))
@@ -64,6 +71,7 @@ def preflight(slug: str, payload: GenerationInput, session: DB, key: uuid.UUID) 
             else "already_completed"
             if previous.state == "succeeded"
             else "generation_failed",
+            headers={"Retry-After": "2"} if previous.state == "pending" else None,
         )
     session.commit()
 
@@ -142,11 +150,6 @@ def reserve(
         raise HTTPException(422, "invalid_input")
     config = settings()
     limiter.check(
-        f"generation-ip:{digest(client_ip(request))}:{business.id}",
-        config.generation_ip_limit,
-        config.generation_window_seconds,
-    )
-    limiter.check(
         f"generation-slug:{business.id}",
         config.generation_slug_limit,
         config.generation_window_seconds,
@@ -210,11 +213,15 @@ async def drafts(
     session: DB,
     idempotency_key: Annotated[uuid.UUID, Header()],
     provider: Annotated[DraftProvider, Depends(get_provider)],
+    risk_provider: Annotated[IPRiskProvider, Depends(get_risk_provider)],
 ) -> dict[str, Any]:
     # Synchronous database locks must not block the async loop that drives AI calls
     # and dependency rollback. Each session is used sequentially, never concurrently.
-    if settings().turnstile_enabled:
-        await run_in_threadpool(preflight, slug, payload, session, idempotency_key)
+    await run_in_threadpool(preflight, slug, payload, session, idempotency_key)
+    identifier = await run_in_threadpool(lambda: resolve(session, slug).id)
+    await run_in_threadpool(session.commit)
+    challenge_needed = await check_risk(session, identifier, client_ip(request), risk_provider)
+    if challenge_needed or (settings().turnstile_enabled and settings().turnstile_mode == "always"):
         await verify_challenge(payload.turnstile_token, session)
     business, key, provider_request = await run_in_threadpool(
         reserve, slug, payload, request, session, idempotency_key

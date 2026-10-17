@@ -55,13 +55,18 @@ def submit(client, business, token="", key=None):
         {"hostname": "evil.test"},
         {"action": "login"},
         {"challenge_ts": "invalid"},
-        {"challenge_ts": (now() - timedelta(minutes=6)).isoformat()},
-        {"challenge_ts": (now() + timedelta(minutes=2)).isoformat()},
+        {"challenge_ts": "expired"},
+        {"challenge_ts": "future"},
     ],
 )
 def test_invalid_expired_and_wrong_context_before_ai(
     admin_client, available_business, protection, monkeypatch, changes, caplog
 ):
+    changes = dict(changes)
+    if changes.get("challenge_ts") in {"expired", "future"}:
+        changes["challenge_ts"] = (
+            now() + timedelta(minutes=2 if changes["challenge_ts"] == "future" else -6)
+        ).isoformat()
     monkeypatch.setattr(
         httpx.AsyncClient,
         "post",

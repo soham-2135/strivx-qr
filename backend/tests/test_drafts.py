@@ -243,6 +243,7 @@ def test_generation_rate_limit_and_invalid_topics(
     admin_client, available_business, fake_provider, monkeypatch
 ):
     monkeypatch.setattr(settings(), "generation_ip_limit", 1)
+    monkeypatch.setattr(settings(), "risk_action", "throttle")
     assert (
         submit(admin_client, available_business, topics=["not a business topic"]).status_code == 422
     )

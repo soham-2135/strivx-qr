@@ -33,7 +33,10 @@ export default function DraftFlow({
   const [wait, setWait] = useState(0);
   const [token, setToken] = useState("");
   const [challengeReset, setChallengeReset] = useState(0);
-  const challengeEnabled = business.turnstile?.enabled ?? false;
+  const [challengeRequested, setChallengeRequested] = useState(false);
+  const challengeEnabled =
+    (business.turnstile?.enabled ?? false) &&
+    ((business.turnstile?.required ?? true) || challengeRequested);
   const controller = useRef<AbortController | null>(null);
   const request = useRef<{ key: string; body: string } | null>(null);
   const editors = useRef<(HTMLTextAreaElement | null)[]>([]);
@@ -83,6 +86,7 @@ export default function DraftFlow({
           "The request was canceled or timed out. A safe retry uses the same submission key; generation may have finished on the server.",
         );
       else if (cause instanceof ApiError) {
+        if (cause.code === "challenge_required") setChallengeRequested(true);
         const messages: Record<string, string> = {
           rate_limited: "Please pause before trying again.",
           challenge_required: "Complete the security check before generating.",

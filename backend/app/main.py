@@ -18,6 +18,7 @@ from app.db import engine
 
 log = logging.getLogger("strivx")
 logging.basicConfig(level=logging.INFO, format="%(message)s")
+logging.getLogger("httpx").setLevel(logging.WARNING)  # provider URLs can contain client IPs
 
 
 def error(request: Request, status: int, code: str, message: str) -> JSONResponse:

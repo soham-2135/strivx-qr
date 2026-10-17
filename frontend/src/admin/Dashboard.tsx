@@ -3,6 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { api, message } from "../api";
 import { Alert, Empty } from "../ui";
 interface Summary {
+  security: {
+    ip_risk_configured: boolean;
+    ip_risk_provider: string;
+    risk_action: string;
+  };
   global_today: {
     date: string;
     successful_requests: number;
@@ -56,6 +61,13 @@ export default function Dashboard() {
           <>
             <section className="panel">
               <h2>Today’s platform drafting quota</h2>
+              <p>
+                IP reputation:{" "}
+                {result.data.security.ip_risk_configured
+                  ? result.data.security.ip_risk_provider
+                  : "unconfigured"}
+                . Risk action: {result.data.security.risk_action}.
+              </p>
               <p>
                 {result.data.global_today.successful_requests} /{" "}
                 {result.data.global_today.limit} successful requests ·{" "}

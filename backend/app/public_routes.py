@@ -104,6 +104,7 @@ def landing(slug: str, request: Request, session: DB) -> Any:
         "google_review_url": business.google_review_url,
         "turnstile": {
             "enabled": settings().turnstile_enabled,
+            "required": settings().turnstile_mode == "always",
             "site_key": settings().turnstile_site_key if settings().turnstile_enabled else "",
         },
     }

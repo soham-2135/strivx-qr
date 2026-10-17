@@ -199,6 +199,15 @@ class BusinessDailyQuota(Base):
     )
 
 
+class SecurityCounter(Base):
+    __tablename__ = "security_counters"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    count: Mapped[int] = mapped_column(BigInteger, default=0)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    throttle_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (CheckConstraint("count >= 0"),)
+
+
 class ChallengeToken(Base):
     __tablename__ = "challenge_tokens"
     token_hmac: Mapped[str] = mapped_column(String(64), primary_key=True)

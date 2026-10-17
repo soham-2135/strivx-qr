@@ -69,3 +69,7 @@ Daily success quota is independent of existing monthly attempts and conservative
 ## Batch 2 Phase 4 decisions
 
 Turnstile is opt-in, disabled until configured; server policy is authoritative. Strict hostname/action/time checks, durable short-lived HMAC replay claims and fresh-widget resets protect generation before quotas/AI. Token hashes expire after ten minutes. Siteverify gets no customer notes or IP parameter. Exact Cloudflare CSP origins are allowed; privacy copy now discloses conditional security processing. No real Turnstile protection is claimed without production keys/hostname acceptance.
+
+## Batch 2 Phase 5 decisions
+
+Replace the old per-IP generation hard window with a shared burst signal and log-only default to tolerate NAT/mobile users. Keep business rate guards and monthly/global/day caps. Optional IPinfo Privacy adapter is disabled/unconfigured without explicit entitlement/token; outages default log-only. Hard rejection is opt-in and requires repeated evidence, never just VPN use. Support on-demand Turnstile mode; no customer IP/payload logs, no raw-IP persistence in new security counters.

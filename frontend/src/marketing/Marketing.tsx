@@ -477,6 +477,13 @@ function Legal({
           </p>
           <h2>Operational and administrative records</h2>
           <p>
+            If IP reputation checks are enabled, the server sends the public
+            source IP to its configured reputation provider. Customer notes and
+            drafts are excluded. Short-lived abuse counters use keyed hashes,
+            not stored raw customer IPs. Shared networks and VPN use alone do
+            not identify a person or prove abuse.
+          </p>
+          <p>
             We keep aggregate page-visit and generation counts, content-free
             submission identifiers, business settings, subscription/payment
             records and administrative audit/security records. Analytics contain

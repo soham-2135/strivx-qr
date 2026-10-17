@@ -61,6 +61,13 @@ def dashboard(user: Admin, session: DB, days: DateRange = DateRange.month) -> di
         or 0
     )
     return {
+        "security": {
+            "ip_risk_configured": config.ip_risk_enabled and config.ip_risk_provider != "none",
+            "ip_risk_provider": config.ip_risk_provider
+            if config.ip_risk_enabled
+            else "unconfigured",
+            "risk_action": config.risk_action,
+        },
         "global_today": {
             "date": current.date().isoformat(),
             "successful_requests": budget.successful_requests if budget else 0,

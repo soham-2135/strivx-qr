@@ -24,8 +24,18 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr = SecretStr("")
     openai_api_key: SecretStr = SecretStr("")
     turnstile_enabled: bool = False
+    turnstile_mode: Literal["always", "risk"] = "always"
     turnstile_site_key: str = ""
     turnstile_secret_key: SecretStr = SecretStr("")
+    ip_risk_enabled: bool = False
+    ip_risk_provider: Literal["none", "ipinfo_privacy"] = "none"
+    ipinfo_token: SecretStr = SecretStr("")
+    risk_action: Literal["allow", "log_only", "challenge", "throttle", "reject_repeated"] = (
+        "log_only"
+    )
+    risk_outage_action: Literal["allow", "log_only", "challenge", "throttle"] = "log_only"
+    risk_throttle_seconds: int = Field(default=5, ge=1, le=30)
+    risk_reject_threshold: int = Field(default=30, ge=10)
     session_idle_minutes: int = Field(default=30, ge=1, le=1440)
     session_absolute_hours: int = Field(default=12, ge=1, le=168)
     ai_max_attempts: int = Field(default=3, ge=1, le=3)
@@ -59,6 +69,16 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def secure(self) -> Self:
         from cryptography.fernet import Fernet
+
+        if self.ip_risk_enabled and (
+            self.ip_risk_provider == "none" or not self.ipinfo_token.get_secret_value()
+        ):
+            raise ValueError("IP risk detection requires a selected provider and its token")
+        if (
+            "challenge" in {self.risk_action, self.risk_outage_action}
+            and not self.turnstile_enabled
+        ):
+            raise ValueError("Challenge risk actions require configured Turnstile")
 
         if self.turnstile_enabled:
             if not self.turnstile_site_key or not self.turnstile_secret_key.get_secret_value():

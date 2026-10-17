@@ -12,6 +12,7 @@ from app.models import (
     GenerationKey,
     GlobalBudget,
     LoginAttempt,
+    SecurityCounter,
     UsageDaily,
     UserSession,
     now,
@@ -53,6 +54,7 @@ def cleanup(session: Session) -> dict[str, int]:
         recovered += 1
     session.flush()
     session.execute(delete(ChallengeToken).where(ChallengeToken.expires_at <= current))
+    session.execute(delete(SecurityCounter).where(SecurityCounter.expires_at <= current))
     session.execute(
         delete(LoginAttempt).where(LoginAttempt.created_at < current - timedelta(days=30))
     )

@@ -1,0 +1,108 @@
+**********************
+Windows PowerShell transcript start
+Start time: 20261017145841
+Username: SOHAM\wizar
+RunAs User: SOHAM\wizar
+Configuration Name:
+Machine: SOHAM (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1 -Phase 5 -Batch2
+Process ID: 22420
+PSVersion: 5.1.26100.9549
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9549
+BuildVersion: 10.0.26100.9549
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\reports\batch-2-phase-5.txt
+> C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\backend\.venv\Scripts\python.exe scripts/batch2_backup.py 5
+{"at_utc": "20261017T092842942490Z", "phase": 5, "database": "strivx", "path": "C:\\Users\\wizar\\OneDrive\\Documents\\ChatGPT\\StrivX QR\\reports\\raw\\batch-2-phase-5-20261017T092842942490Z.dump", "bytes": 48365, "sha256": "026b04ee0aade77097adb416357f29598ada1d31c4c6269ca7a860ab350cceb6", "archive_list_verified": true, "restore_instructions": "docs/BATCH_2_PHASE_1_AUDIT.md; restore into a new empty database using binary stdin, validate, then switch connection; preserve original DB and separately back up logos/secrets"}
+> uv run --project backend ruff check backend
+All checks passed!
+> uv run --project backend ruff format --check backend
+63 files already formatted
+> uv run --project backend mypy --config-file backend/pyproject.toml backend/app
+Success: no issues found in 39 source files
+> uv run --project backend ruff check --config backend/pyproject.toml scripts
+All checks passed!
+> uv run --project backend ruff format --config backend/pyproject.toml --check scripts
+10 files already formatted
+> uv run python ../scripts/migrate_test.py
+No new upgrade operations detected.
+PostgreSQL test migration upgrade/downgrade/upgrade and metadata check passed
+> uv run pytest -q
+...................................................................F.... [ 58%]
+..............................................F....                      [100%]
+================================== FAILURES ===================================
+________________ test_generation_rate_limit_and_invalid_topics ________________
+
+admin_client = <starlette.testclient.TestClient object at 0x000001E3DFAFA4E0>
+available_business = {'public_slug': '2j2kxwn96w', 'name': 'Test business', 'category_id': 'a571abf3-f430-4a63-a4c4-4e0dd0f25780', 'google_review_url': 'https://search.google.com/local/writereview?placeid=TestPlace', ...}
+fake_provider = <app.providers.ai.fake.FakeProvider object at 0x000001E3DFB279E0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001E3DFAC6390>
+
+    def test_generation_rate_limit_and_invalid_topics(
+        admin_client, available_business, fake_provider, monkeypatch
+    ):
+        monkeypatch.setattr(settings(), "generation_ip_limit", 1)
+        monkeypatch.setattr(settings(), "risk_action", "throttle")
+        assert (
+            submit(admin_client, available_business, topics=["not a business topic"]).status_code == 422
+        )
+>       assert submit(admin_client, available_business).status_code == 200
+E       AssertionError: assert 429 == 200
+E        +  where 429 = <Response [429 Too Many Requests]>.status_code
+E        +    where <Response [429 Too Many Requests]> = submit(<starlette.testclient.TestClient object at 0x000001E3DFAFA4E0>, {'public_slug': '2j2kxwn96w', 'name': 'Test business', 'category_id': 'a571abf3-f430-4a63-a4c4-4e0dd0f25780', 'google_review_url': 'https://search.google.com/local/writereview?placeid=TestPlace', ...})
+
+tests\test_drafts.py:250: AssertionError
+_________ test_invalid_expired_and_wrong_context_before_ai[changes5] __________
+
+admin_client = <starlette.testclient.TestClient object at 0x000001E3DFD04290>
+available_business = {'public_slug': '87sxudqwbf', 'name': 'Test business', 'category_id': '2923fa1e-3cbc-42fe-8794-92d9ca5ae41d', 'google_review_url': 'https://search.google.com/local/writereview?placeid=TestPlace', ...}
+protection = <app.providers.ai.fake.FakeProvider object at 0x000001E3DFDBAC00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001E3DFDF92E0>
+changes = {'challenge_ts': '2026-10-17T09:30:56.331745+00:00'}
+caplog = <_pytest.logging.LogCaptureFixture object at 0x000001E3DFDBB860>
+
+    @pytest.mark.parametrize(
+        "changes",
+        [
+            {"success": False},
+            {"hostname": "evil.test"},
+            {"action": "login"},
+            {"challenge_ts": "invalid"},
+            {"challenge_ts": (now() - timedelta(minutes=6)).isoformat()},
+            {"challenge_ts": (now() + timedelta(minutes=2)).isoformat()},
+        ],
+    )
+    def test_invalid_expired_and_wrong_context_before_ai(
+        admin_client, available_business, protection, monkeypatch, changes, caplog
+    ):
+        monkeypatch.setattr(
+            httpx.AsyncClient,
+            "post",
+            AsyncMock(return_value=httpx.Response(200, json=good() | changes)),
+        )
+        response = submit(admin_client, available_business, "PRIVATE_TOKEN")
+>       assert response.status_code == 403 and protection.calls == 0
+E       assert (200 == 403)
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests\test_turnstile.py:71: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_drafts.py::test_generation_rate_limit_and_invalid_topics - ...
+FAILED tests/test_turnstile.py::test_invalid_expired_and_wrong_context_before_ai[changes5]
+2 failed, 121 passed, 1 warning in 100.43s (0:01:40)
+PS>TerminatingError(): "Failed: uv run pytest -q"
+**********************
+Windows PowerShell transcript end
+End time: 20261017150035
+**********************
