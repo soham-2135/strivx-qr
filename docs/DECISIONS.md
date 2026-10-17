@@ -1,5 +1,17 @@
 # Decision register
 
+## Batch 2 audit decisions, 2026-10-17
+
+The founder's batch-2 request supersedes the historical provider/quota/bot proposals below. Phase 1 is audit/documentation only and stops for `approved`; after approval, Phases 2–11 run sequentially with a full verification gate and one commit each. See [the audit](BATCH_2_PHASE_1_AUDIT.md) for evidence, risks and the implementation sequence.
+
+- Preserve Docker on one VPS, real data, immutable QR slugs, internal-only administration, admin session/TOTP/CSRF restrictions and SPEC.md section 2. No owner signup or dashboard.
+- Planned provider selection: Groq in development, OpenAI in production, server-configured with no fallback. App-flow tests retain FakeProvider; adapter unit tests mock the SDK/HTTP boundary and incur no charges.
+- Planned global quota counts successful three-draft requests, development default 100/day and mandatory explicit production setting; proposed configurable per-business daily fairness is 50 at a global cap of 100, strictly below the global capacity. Preserve existing monthly **attempt** quotas and UTC calendar-month reset semantics. Provider-call cost accounting is distinct.
+- Planned VPN/session-risk defaults are disabled/log-only or soft challenge/short throttle, with shared mobile IP false positives considered. Existing sessions are admin-only; anonymous customer sessions will be additive and separate.
+- Persistent local logo volume already fits this VPS target; generated QR downloads do not need object storage. Do not introduce S3/R2 merely for QR files.
+- Referrals are an internal business-to-business pilot, with configurable credit policy and manual checks, entirely separate from customer reviews. Current source has no referral feature.
+- Preserve the pre-existing modified phone-access report outside the Phase 1 commit. Do not overwrite working environment files. Back up the real database before any migration, including before the baseline's isolated migration exercises.
+
 Updated 2026-10-16. Phase 0 and Phases 1–7 were authorized by the founder in one run. This register supersedes proposals preserved in Git history and the earlier phase reports.
 
 Post-build phone-access decision, 2026-10-16: founder requested mobile QR access and explicitly chose to keep the existing business inactive rather than start a trial. Use a temporary, account-free Cloudflare Quick Tunnel through a customer-route allowlist; block admin/auth/internal routes publicly and keep local admin access. Update only the ignored local PUBLIC_BASE_URL so QR downloads encode reachable HTTPS rather than localhost. No production migration, business activation or financial records. The PC/tunnel must stay running; new tunnel origins require new QR downloads. Preserve the original permanent-VPS launch plan. See RUNBOOK temporary phone access and reports/phone-access.json for actual checks.

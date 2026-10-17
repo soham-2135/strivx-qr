@@ -1,0 +1,11 @@
+{
+  "at_utc": "2026-10-17T08:31:58.347778+00:00",
+  "database": "strivx",
+  "path": "C:\\Users\\wizar\\OneDrive\\Documents\\ChatGPT\\StrivX QR\\reports\\raw\\batch-2-pre-audit-20261017T083156Z.dump",
+  "bytes": 48365,
+  "sha256": "c57f5bebdaa469d7a84df635e425d9a396bdd8105190c16b9a70dca5276c9ccf",
+  "format": "PostgreSQL custom archive",
+  "archive_list_verified": true,
+  "restore_test_this_run": false,
+  "restore_procedure": "Stop app writes. Create a NEW empty database; pipe this dump as binary stdin to docker compose exec -T db pg_restore -U <database_role> --exit-on-error --no-owner -d <new_database>. Validate schema/counts before switching DATABASE_URL. Preserve original database and logo volume; do not restore over the source."
+}

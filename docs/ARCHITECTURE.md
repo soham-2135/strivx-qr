@@ -1,5 +1,7 @@
 # Implemented architecture
 
+Batch-2 audit, 2026-10-17: the architecture described here is the V1 baseline, not a claim that planned batch-2 features exist. The current provider factory supports Groq/Fake only; the global budget counts reserved provider calls, and database sessions belong to administrators. OpenAI, success-based daily quotas/fairness, Turnstile, anonymous-session risk controls, sector authoring and referrals await the audit approval. See [Phase 1 audit](BATCH_2_PHASE_1_AUDIT.md). No application/schema changes were made during the audit.
+
 One React 19/Vite/strict TypeScript frontend, one Python 3.12 FastAPI service, PostgreSQL 16 and a private logo volume. The Docker deployment has exactly one backend worker. Public limits are in-process; sessions, lockout, budgets, idempotency metadata, audits and aggregate counts are persistent.
 
 ```mermaid

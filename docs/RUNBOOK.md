@@ -1,5 +1,13 @@
 # Runbook
 
+## Batch 2 audit checkpoint, 2026-10-17
+
+Work is on `batch-2`; committed V1 is tagged `v1-baseline` at `3ecbb1a`. Stop after the Phase 1 audit until the founder says `approved`. See [audit and backup/restore instructions](BATCH_2_PHASE_1_AUDIT.md). The live local DB now contains real business/account/subscription/payment records; older statements below about the empty initial database describe historical build evidence only.
+
+Before the baseline test migrations, a private custom-format backup was saved under `reports/raw/batch-2-pre-audit-20261017T083156Z.dump`; its size/hash/archive validation are in `reports/batch-2-backup.json`. The dump is ignored and must remain private. Restore only into a new empty database using binary stdin, validate before switching the connection, and retain the original DB. Back up the current DB again before later migrations; back up logos and recovery keys separately. No application migration or environment-file change is part of Phase 1.
+
+The existing full suite uses isolated `strivx_test` and `strivx_e2e` databases. Evidence identifier 101 records the pre-change baseline and 102 the post-audit gate; these are not product-phase numbers. Do not use an application DB for test migration resets.
+
 Updated 2026-10-16. Local Docker preview: http://localhost:18080. The founder-supplied key is stored only in ignored `.env`, with Groq selected for development. No app businesses/accounts/plans/payments have been fabricated. No remote VPS deployment or live alert service has been configured.
 
 ## Temporary phone access

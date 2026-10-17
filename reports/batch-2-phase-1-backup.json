@@ -1,0 +1,10 @@
+{
+  "at_utc": "2026-10-17T08:38:52.576332+00:00",
+  "database": "strivx",
+  "path": "C:\\Users\\wizar\\OneDrive\\Documents\\ChatGPT\\StrivX QR\\reports\\raw\\batch-2-phase-1-20261017T083851Z.dump",
+  "bytes": 48365,
+  "sha256": "51d37cca56ca98bb08c34a2b957ceed3cfafa18ec6ff18cb2a2603832983e798",
+  "archive_list_verified": true,
+  "restore_test_this_run": false,
+  "purpose": "Before post-audit isolated test migrations; restore to a new empty DB as documented in docs/BATCH_2_PHASE_1_AUDIT.md"
+}

@@ -35,3 +35,11 @@ Phase 7: a passing build is separate from a deployed service. A restore drill re
 **Migration and backup:** migrations describe database structure changes; backups preserve actual data. Having a backup file does not prove recovery works. A real scratch restore must be tested before launch.
 
 Phase 0 approval selects a design. Phase 1 builds and tests the foundations; each subsequent phase adds its own behavior and evidence.
+
+## Batch 2: audit checkpoint (2026-10-17)
+
+An audit separates tested existing behavior from planned features. A Git tag marks the committed baseline; it does not include uncommitted files or database contents. A database backup is separate and must be restored safely into a new database before switching the app.
+
+One customer generation produces three drafts but may make several provider calls. The current app caps monthly submitted attempts and reserves provider calls globally. The next quota phase will additionally cap successful customer generations per UTC day, with temporary database reservations so concurrent requests cannot all spend the same remaining slot. Failed accepted submissions will still count toward the existing monthly allowance.
+
+Current cookies authenticate internal admins. They do not identify a customer or limit a phone to one scan. Future anonymous-session abuse signals must be separate, privacy-limited, and tolerant of shared mobile IPs. See [the audit](BATCH_2_PHASE_1_AUDIT.md) for the approval boundary.
