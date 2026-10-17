@@ -3,6 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { api, message } from "../api";
 import { Alert, Empty } from "../ui";
 interface Summary {
+  global_today: {
+    date: string;
+    successful_requests: number;
+    pending_requests: number;
+    limit: number;
+    business_daily_limit: number;
+    provider_calls_reserved: number;
+  };
   total_businesses: number;
   business_status: Record<string, number>;
   expired_subscriptions: number;
@@ -46,6 +54,25 @@ export default function Dashboard() {
       ) : (
         result.data && (
           <>
+            <section className="panel">
+              <h2>Today’s platform drafting quota</h2>
+              <p>
+                {result.data.global_today.successful_requests} /{" "}
+                {result.data.global_today.limit} successful requests ·{" "}
+                {result.data.global_today.pending_requests} in progress
+              </p>
+              <p>
+                Each request produces three drafts. Per-business daily
+                allowance: {result.data.global_today.business_daily_limit}.
+                Resets at 00:00 UTC ({result.data.global_today.date}). Monthly
+                attempt limits still apply.
+              </p>
+              <small>
+                Provider calls reserved for cost safety:{" "}
+                {result.data.global_today.provider_calls_reserved}. This is
+                separate from successful requests.
+              </small>
+            </section>
             <div className="metric-grid">
               {[
                 ["Businesses", result.data.total_businesses],

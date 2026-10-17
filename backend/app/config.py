@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     generation_slug_limit: int = Field(default=50, ge=1)
     generation_window_seconds: int = Field(default=600, ge=1)
     global_daily_call_limit: int = Field(default=1000, ge=1)
+    global_daily_generation_limit: int | None = Field(default=None, ge=2, le=1_000_000)
+    business_daily_generation_limit: int = Field(default=50, ge=1, le=999_999)
     resolution_ip_limit: int = Field(default=60, ge=1)
     resolution_window_seconds: int = Field(default=60, ge=1)
     trusted_proxies: list[str] = []
@@ -54,6 +56,13 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def secure(self) -> Self:
         from cryptography.fernet import Fernet
+
+        if self.global_daily_generation_limit is None:
+            if self.app_env == "production":
+                raise ValueError("Production requires GLOBAL_DAILY_GENERATION_LIMIT")
+            self.global_daily_generation_limit = 100
+        if self.business_daily_generation_limit >= self.global_daily_generation_limit:
+            raise ValueError("BUSINESS_DAILY_GENERATION_LIMIT must be below the global daily limit")
 
         if not self.database_url.get_secret_value().startswith("postgresql+psycopg://"):
             raise ValueError("DATABASE_URL must use PostgreSQL with psycopg")

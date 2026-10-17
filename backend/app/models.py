@@ -166,6 +166,7 @@ class GenerationKey(Base):
     state: Mapped[str] = mapped_column(String(16), default="pending")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     attempt_date: Mapped[date] = mapped_column(Date)
+    quota_date: Mapped[date | None] = mapped_column(Date)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     __table_args__ = (CheckConstraint("state IN ('pending','succeeded','failed')"),)
 
@@ -174,7 +175,28 @@ class GlobalBudget(Base):
     __tablename__ = "global_daily_budget"
     date: Mapped[date] = mapped_column(Date, primary_key=True)
     reserved_calls: Mapped[int] = mapped_column(BigInteger, default=0)
-    __table_args__ = (CheckConstraint("reserved_calls >= 0"),)
+    pending_requests: Mapped[int] = mapped_column(BigInteger, default=0)
+    successful_requests: Mapped[int] = mapped_column(BigInteger, default=0)
+    __table_args__ = (
+        CheckConstraint("reserved_calls >= 0"),
+        CheckConstraint(
+            "pending_requests >= 0 AND successful_requests >= 0", name="global_success_nonnegative"
+        ),
+    )
+
+
+class BusinessDailyQuota(Base):
+    __tablename__ = "business_daily_quota"
+    business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"), primary_key=True)
+    date: Mapped[date] = mapped_column(Date, primary_key=True)
+    pending_requests: Mapped[int] = mapped_column(BigInteger, default=0)
+    successful_requests: Mapped[int] = mapped_column(BigInteger, default=0)
+    __table_args__ = (
+        CheckConstraint(
+            "pending_requests >= 0 AND successful_requests >= 0",
+            name="business_success_nonnegative",
+        ),
+    )
 
 
 class Payment(Entity, Base):

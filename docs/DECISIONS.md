@@ -61,3 +61,7 @@ Outstanding founder decisions are launch identity/domain/contact, VPS/vendor/reg
 ## Batch 2 Phase 2 implementation
 
 Approval received 2026-10-17. OpenAI REST adapter uses the existing httpx dependency; Groq keeps its existing SDK and JSON schema settings. Production requires explicit OpenAI model/key, with no fallback. Ambiguous billed outcomes are not automatically retried. Content-free attempt/token telemetry goes to JSON logs, not customer-data tables. Adapter unit tests mock transports/SDK; app-flow tests use FakeProvider. No credentialed OpenAI smoke run or production model/account access is claimed. See BATCH_2_PROGRESS.md and phase-2 transcripts.
+
+## Batch 2 Phase 3 decisions
+
+Daily success quota is independent of existing monthly attempts and conservative provider-call reservations. Keep monthly UTC calendar resets, including annual plans. Success slots include pending reservations for concurrency safety; failures release only success slots. Daily fairness default 50 must be below global capacity (development global 100; production explicit). No environment-file overwrite. A small lifespan reconciliation timer replaces the need for a queue; DB terminal transitions are shared/idempotent. Cross-midnight successes charge completion day, or are withheld if its quota is full. See BATCH_2_PROGRESS.md for full semantics and rollout requirements.

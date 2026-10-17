@@ -7,7 +7,6 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import Field
 from sqlalchemy import func, select
-from sqlalchemy.dialects.postgresql import insert
 from starlette.concurrency import run_in_threadpool
 
 from app.availability import available
@@ -19,7 +18,6 @@ from app.models import (
     Business,
     Category,
     GenerationKey,
-    GlobalBudget,
     Plan,
     Subscription,
     UsageDaily,
@@ -28,6 +26,8 @@ from app.models import (
 from app.providers.ai.base import DraftProvider, DraftRequest, ProviderError
 from app.providers.ai.factory import get_provider
 from app.public_routes import resolve
+from app.quotas import reserve as reserve_daily
+from app.quotas import reset_seconds, settle
 from app.schemas import Input
 from app.security import DB, client_ip, digest
 from app.usage import increment
@@ -44,24 +44,30 @@ class GenerationInput(Input):
     website: str = Field(default="", max_length=100)
 
 
-def finish(session: DB, business: Business, key: GenerationKey, success: bool) -> bool | None:
-    if success:
-        session.expire_all()
-        session.scalar(
-            select(Business)
-            .where(Business.id == business.id)
-            .with_for_update()
-            .execution_options(populate_existing=True)
-        )
-        success = available(session, business)
+def finish(session: DB, business: Business, key: GenerationKey, success: bool) -> str | None:
+    session.expire_all()
+    session.scalar(
+        select(Business)
+        .where(Business.id == business.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    eligible = available(session, business) if success else False
     locked = session.scalar(
         select(GenerationKey)
         .where(GenerationKey.business_id == business.id, GenerationKey.key == key.key)
         .with_for_update()
+        .execution_options(populate_existing=True)
     )
     if locked is None or locked.state != "pending":
         session.commit()
         return None
+    outcome = (
+        "succeeded" if success and eligible else "business_unavailable" if success else "failed"
+    )
+    success = settle(session, locked, success and eligible)
+    if outcome == "succeeded" and not success:
+        outcome = "quota_rollover_exhausted"
     if locked.state == "pending":
         locked.state = "succeeded" if success else "failed"
         increment(
@@ -71,7 +77,7 @@ def finish(session: DB, business: Business, key: GenerationKey, success: bool) -
             key.attempt_date,
         )
     session.commit()
-    return success
+    return outcome
 
 
 def reserve(
@@ -85,7 +91,12 @@ def reserve(
         raise HTTPException(422, "invalid_input")
     business = resolve(session, slug)
     business = (
-        session.scalar(select(Business).where(Business.id == business.id).with_for_update())
+        session.scalar(
+            select(Business)
+            .where(Business.id == business.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
         or business
     )
     if not available(session, business):
@@ -133,12 +144,7 @@ def reserve(
     )
     if plan is None or attempts >= plan.monthly_draft_cap:
         raise HTTPException(429, "monthly_cap_reached", headers={"Retry-After": "3600"})
-    session.execute(
-        insert(GlobalBudget).values(date=current.date(), reserved_calls=0).on_conflict_do_nothing()
-    )
-    budget = session.scalar(
-        select(GlobalBudget).where(GlobalBudget.date == current.date()).with_for_update()
-    )
+    budget = reserve_daily(session, business.id, current.date())
     if (
         budget is None
         or budget.reserved_calls + config.ai_max_attempts > config.global_daily_call_limit
@@ -152,6 +158,7 @@ def reserve(
         request_hmac=fingerprint,
         state="pending",
         attempt_date=current.date(),
+        quota_date=current.date(),
         expires_at=current + timedelta(hours=24),
     )
     session.add(key)
@@ -199,6 +206,10 @@ async def drafts(
     outcome = await run_in_threadpool(finish, session, business, key, True)
     if outcome is None:
         raise HTTPException(409, "generation_failed")
-    if not outcome:
+    if outcome == "business_unavailable":
         raise HTTPException(410, "business_unavailable")
+    if outcome == "quota_rollover_exhausted":
+        raise HTTPException(
+            429, "global_daily_cap_reached", headers={"Retry-After": reset_seconds()}
+        )
     return {**result.model_dump(), "development_provider": settings().ai_provider == "fake"}

@@ -1,8 +1,10 @@
+import asyncio
 import json
 import logging
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -36,7 +38,22 @@ def create_app() -> FastAPI:
     from app.providers.ai.factory import get_provider
 
     get_provider()
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        from app.reconciliation import reconcile_loop
+
+        task = asyncio.create_task(reconcile_loop())
+        application.state.reconciliation_task = task
+        try:
+            yield
+        finally:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+
     app = FastAPI(
+        lifespan=lifespan,
         title=f"{config.brand} API",
         docs_url="/docs" if config.app_env != "production" else None,
         redoc_url=None,

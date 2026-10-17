@@ -4,7 +4,9 @@ from typing import Any
 from fastapi import APIRouter
 from sqlalchemy import func, select
 
-from app.models import Business, Category, Payment, Subscription, UsageDaily, now
+from app.config import settings
+from app.models import Business, Category, GlobalBudget, Payment, Subscription, UsageDaily, now
+from app.quotas import reset_seconds
 from app.schemas import DateRange
 from app.security import DB, Admin
 
@@ -14,6 +16,8 @@ router = APIRouter(prefix="/api/v1/admin")
 @router.get("/dashboard")
 def dashboard(user: Admin, session: DB, days: DateRange = DateRange.month) -> dict[str, Any]:
     current = now()
+    budget = session.get(GlobalBudget, current.date())
+    config = settings()
     status_counts = {
         status: count
         for status, count in session.execute(
@@ -57,6 +61,15 @@ def dashboard(user: Admin, session: DB, days: DateRange = DateRange.month) -> di
         or 0
     )
     return {
+        "global_today": {
+            "date": current.date().isoformat(),
+            "successful_requests": budget.successful_requests if budget else 0,
+            "pending_requests": budget.pending_requests if budget else 0,
+            "limit": config.global_daily_generation_limit,
+            "business_daily_limit": config.business_daily_generation_limit,
+            "provider_calls_reserved": budget.reserved_calls if budget else 0,
+            "resets_in_seconds": int(reset_seconds(current)),
+        },
         "days": days,
         "total_businesses": sum(status_counts.values()),
         "business_status": status_counts,

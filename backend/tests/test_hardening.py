@@ -30,6 +30,7 @@ def test_production_configuration_fails_without_exposing_values():
         app_env="production",
         ai_provider="openai",
         ai_model="configured-json-model",
+        global_daily_generation_limit=100,
         public_base_url="https://reviews.business.co.in",
         allowed_origins=["https://reviews.business.co.in"],
         contact_email="team@business.co.in",

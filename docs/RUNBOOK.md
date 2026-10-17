@@ -114,3 +114,7 @@ One worker/instance only; process rate buckets reset on restart, shared NAT addr
 ## Legal and launch checklist
 
 REQUIRES REVIEW BY A QUALIFIED LAWYER BEFORE LAUNCH: Privacy Policy and Terms. Scaffolds accurately disclose AI third-party processing and aggregate analytics, but identity, jurisdiction, notices/rights/retention/provider terms and applicable DPDP obligations need counsel. Keep visible TODO until reviewed. Complete the owner-assigned section-17 checklist in REPORT.md before publishing.
+
+## Batch 2 quota rollout
+
+Back up DB and drain old backend workers before migration batch2_daily_quotas; do not mix old/new accounting workers. Set production GLOBAL_DAILY_GENERATION_LIMIT explicitly and BUSINESS_DAILY_GENERATION_LIMIT below it (development defaults 100/50; minimum global capacity 2). GLOBAL_DAILY_CALL_LIMIT remains a distinct conservative provider-call guard. Restart to change trusted env caps; monitor admin today metrics and content-free ai_attempt logs. Stale reservations reconcile every minute after a two-minute lease; inspect reconciliation_failed logs and use cleanup CLI if needed. Daily reset 00:00 UTC/05:30 IST; monthly attempts reset on UTC calendar month. Roll back images only to schema-compatible releases; never remove quota history to restore capacity.

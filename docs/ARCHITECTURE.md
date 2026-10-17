@@ -48,3 +48,5 @@ Global daily budget is a separate date-keyed table. Every business-scoped query 
 Migration changes are explicit deploy steps; never automatic on worker startup. Tests enforce separate database names and only FakeProvider. Live Groq acceptance is an explicit standalone, synthetic-input script outside automated tests. See REPORT.md for measured evidence and outstanding deployment gates.
 
 Batch 2 Phase 2: provider factory now supports OpenAI as well as Groq/Fake. OpenAI uses httpx REST; all draft output passes the same validation. Per-attempt safe JSON telemetry carries provider/model/latency/outcome and available tokens. The customer response schema is unchanged.
+
+Batch 2 Phase 3 adds quotas.py, persistent global/business daily pending/success counters, nullable quota_date on idempotency metadata and a 60-second lifespan reconciliation timer. Business/global/key row locks and short transactions protect admission/completion; no DB transaction is held across provider I/O. Dashboard reports today’s platform quotas. Existing monthly attempts and business QR routing remain intact.

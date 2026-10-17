@@ -69,6 +69,10 @@ export default function DraftFlow({
           rate_limited: "Please pause before trying again.",
           monthly_cap_reached:
             "This business has reached its monthly drafting limit.",
+          global_daily_cap_reached:
+            "Today’s platform drafting allowance is full or reserved by requests in progress. Try later; the daily allowance resets at 00:00 UTC.",
+          business_daily_cap_reached:
+            "This business’s daily drafting allowance is full or reserved by requests in progress. Try later; it resets at 00:00 UTC.",
           daily_capacity_reached:
             "Drafting has reached today’s capacity. Please try later.",
           business_unavailable:
