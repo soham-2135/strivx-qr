@@ -44,6 +44,12 @@ export function message(error: unknown): string {
         "Your session needs refreshing. Reload the page and try again.",
       authentication_required: "Please sign in again.",
       invalid_input: "Check the submitted fields and try again.",
+      sector_suggestion_limit_reached:
+        "Today’s sector suggestion allowance is full. You can still enter and review settings manually.",
+      sector_suggestions_unavailable:
+        "AI suggestions could not be validated. Enter or edit the sector settings manually, then review them before saving.",
+      live_suggestions_unconfigured:
+        "Live sector suggestions are not configured. You can enter and review settings manually.",
       permission_denied: "Your role does not permit this action.",
       cannot_verify_own_payment:
         "Ask a different super-admin to verify your payment entry.",

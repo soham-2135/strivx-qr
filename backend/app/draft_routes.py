@@ -202,6 +202,7 @@ def reserve(
         language=business.language,
         styles=[],
         avoid_openings=[],
+        guidance=category.guidance if category else "",
     )
     session.commit()  # reserve/count once before network I/O; customer text never enters a table
     return business, key, provider_request

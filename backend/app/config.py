@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     customer_fresh_session_limit: int = Field(default=12, ge=1, le=10000)
     customer_session_request_limit: int = Field(default=5, ge=1, le=10000)
     customer_session_action: Literal["allow", "log_only", "challenge", "throttle"] = "log_only"
+    sector_suggestions_daily_limit: int = Field(default=10, ge=1, le=100)
     session_idle_minutes: int = Field(default=30, ge=1, le=1440)
     session_absolute_hours: int = Field(default=12, ge=1, le=168)
     ai_max_attempts: int = Field(default=3, ge=1, le=3)

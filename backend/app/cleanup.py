@@ -13,6 +13,7 @@ from app.models import (
     GenerationKey,
     GlobalBudget,
     LoginAttempt,
+    SectorSuggestionUsage,
     SecurityCounter,
     UsageDaily,
     UserSession,
@@ -57,6 +58,11 @@ def cleanup(session: Session) -> dict[str, int]:
     session.execute(delete(ChallengeToken).where(ChallengeToken.expires_at <= current))
     session.execute(delete(CustomerSession).where(CustomerSession.expires_at <= current))
     session.execute(delete(SecurityCounter).where(SecurityCounter.expires_at <= current))
+    session.execute(
+        delete(SectorSuggestionUsage).where(
+            SectorSuggestionUsage.date < current.date() - timedelta(days=31)
+        )
+    )
     session.execute(
         delete(LoginAttempt).where(LoginAttempt.created_at < current - timedelta(days=30))
     )

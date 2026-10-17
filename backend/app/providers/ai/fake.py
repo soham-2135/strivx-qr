@@ -1,5 +1,6 @@
 import asyncio
 import json
+from typing import Any
 
 from app.providers.ai.base import DraftProvider, DraftRequest, ProviderError, RawDrafts
 
@@ -37,6 +38,28 @@ class FakeProvider(DraftProvider):
             self.responses[min(index, len(self.responses) - 1)]
             if self.responses
             else json.dumps({"drafts": FIXTURE_DRAFTS})
+        )
+        if isinstance(response, ProviderError):
+            raise response
+        return RawDrafts(response)
+
+    async def complete(
+        self, system: str, data: str, schema: dict[str, Any], *, timeout: float
+    ) -> RawDrafts:
+        index = self.calls
+        self.calls += 1
+        if self.delay:
+            await asyncio.sleep(self.delay)
+        response = (
+            self.responses[min(index, len(self.responses) - 1)]
+            if self.responses
+            else json.dumps(
+                {
+                    "topics": ["service", "communication"],
+                    "attributes": ["clarity"],
+                    "guidance": "Use only the customer's supplied experience, without assuming details.",
+                }
+            )
         )
         if isinstance(response, ProviderError):
             raise response

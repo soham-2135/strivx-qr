@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -45,6 +45,7 @@ class DraftRequest:
     language: str
     styles: list[str]
     avoid_openings: list[str]
+    guidance: str = ""
 
 
 @dataclass(frozen=True)
@@ -64,3 +65,6 @@ class ProviderError(Exception):
 
 class DraftProvider(Protocol):
     async def generate(self, request: DraftRequest, *, timeout: float) -> RawDrafts: ...
+    async def complete(
+        self, system: str, data: str, schema: dict[str, Any], *, timeout: float
+    ) -> RawDrafts: ...

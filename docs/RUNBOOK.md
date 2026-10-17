@@ -130,3 +130,7 @@ Apply backed-up migration batch2_risk_counters. Default IP_RISK_ENABLED=false, I
 ## Customer security sessions
 
 Apply backed-up migration batch2_customer_sessions before new backend startup. CUSTOMER_SESSION_HOURS=24, CUSTOMER_SESSION_WINDOW_SECONDS=600, CUSTOMER_FRESH_SESSION_LIMIT=12, CUSTOMER_SESSION_REQUEST_LIMIT=5 and CUSTOMER_SESSION_ACTION=log_only are defaults. Review false positives before changing actions; challenge requires Turnstile, throttle is short. Anonymous cookies use Secure/__Host- only in production and are independent of admin login. New security privacy copy requires legal review. Expired sessions/counters are removed by background/CLI cleanup. A cookie reset is a weak signal, never proof of a distinct person or abuse.
+
+## Custom sectors
+
+Apply backed-up migration batch2_custom_sectors. In admin Sectors, enter a name/optional description, request suggestions if desired, edit topics/attributes/guidance and tick approval before saving. Up to 12 distinct topics plus attributes combined, 40 characters each; guidance/description max 500. Select the saved sector when creating/editing a business. Guidance cannot override rating integrity or invent experience. SECTOR_SUGGESTIONS_DAILY_LIMIT defaults 10 per admin/UTC day and failed suggestions count. Manual settings remain available when AI fails. Verify the real configured provider separately before claiming live suggestion quality. No V2 owner flow is included.

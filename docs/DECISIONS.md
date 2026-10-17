@@ -77,3 +77,7 @@ Replace the old per-IP generation hard window with a shared burst signal and log
 ## Batch 2 Phase 6 decisions
 
 Anonymous customer sessions are essential abuse signals, not authentication or unique-person identity. Separate token HMAC namespace/table/cookie from admins; 24-hour default lifetime, short shared counters and log-only default action. Session risk supports short throttles/challenges, with no hard-block option in its default control. Phone preview forwards only its customer cookie; admin cookies stay stripped. Clearing cookies or changing networks can bypass signals; persistent quotas remain authoritative.
+
+## Batch 2 Phase 7 decisions
+
+Custom sectors are internal-admin data, not new code branches or owner self-service. Topics and attributes share the existing 12-chip business-topic list. Approved writing guidance stays untrusted context under fixed integrity rules. Suggestion calls have a separate per-admin daily allowance (10), one-call timeout and provider-call cost guard; they never spend customer three-draft success slots. Existing five categories and immutable business QR slugs are preserved. Human review is required; no fake development suggestions may be persisted as real live data.

@@ -1,3 +1,5 @@
+from typing import Any
+
 from groq import APIConnectionError, APIStatusError, APITimeoutError, AsyncGroq
 
 from app.config import Settings
@@ -15,19 +17,26 @@ class GroqProvider:
         )
 
     async def generate(self, request: DraftRequest, *, timeout: float) -> RawDrafts:
+        return await self.complete(
+            SYSTEM_PROMPT, user_data(request), OUTPUT_SCHEMA, timeout=timeout
+        )
+
+    async def complete(
+        self, system: str, data: str, schema: dict[str, Any], *, timeout: float
+    ) -> RawDrafts:
         try:
             result = await self.client.chat.completions.create(
                 model=self.config.ai_model,
                 messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": user_data(request)},
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": data},
                 ],
                 response_format={
                     "type": "json_schema",
                     "json_schema": {
                         "name": "review_drafts",
                         "strict": True,
-                        "schema": OUTPUT_SCHEMA,
+                        "schema": schema,
                     },
                 },
                 temperature=self.config.ai_temperature,

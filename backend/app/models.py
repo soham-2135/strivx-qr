@@ -47,6 +47,18 @@ class Category(Entity, Base):
     __tablename__ = "categories"
     key: Mapped[str] = mapped_column(String(50), unique=True)
     label: Mapped[str] = mapped_column(String(100))
+    description: Mapped[str] = mapped_column(String(500), default="")
+    attributes: Mapped[list[str]] = mapped_column(JSON, default=list)
+    guidance: Mapped[str] = mapped_column(String(500), default="")
+    is_custom: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class SectorSuggestionUsage(Base):
+    __tablename__ = "sector_suggestion_usage"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    date: Mapped[date] = mapped_column(Date, primary_key=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    __table_args__ = (CheckConstraint("attempts >= 0"),)
 
 
 class DefaultTopic(Entity, Base):
