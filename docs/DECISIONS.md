@@ -73,3 +73,7 @@ Turnstile is opt-in, disabled until configured; server policy is authoritative. 
 ## Batch 2 Phase 5 decisions
 
 Replace the old per-IP generation hard window with a shared burst signal and log-only default to tolerate NAT/mobile users. Keep business rate guards and monthly/global/day caps. Optional IPinfo Privacy adapter is disabled/unconfigured without explicit entitlement/token; outages default log-only. Hard rejection is opt-in and requires repeated evidence, never just VPN use. Support on-demand Turnstile mode; no customer IP/payload logs, no raw-IP persistence in new security counters.
+
+## Batch 2 Phase 6 decisions
+
+Anonymous customer sessions are essential abuse signals, not authentication or unique-person identity. Separate token HMAC namespace/table/cookie from admins; 24-hour default lifetime, short shared counters and log-only default action. Session risk supports short throttles/challenges, with no hard-block option in its default control. Phone preview forwards only its customer cookie; admin cookies stay stripped. Clearing cookies or changing networks can bypass signals; persistent quotas remain authoritative.

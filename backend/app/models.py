@@ -199,6 +199,13 @@ class BusinessDailyQuota(Base):
     )
 
 
+class CustomerSession(Base):
+    __tablename__ = "customer_sessions"
+    business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"), primary_key=True)
+    token_hmac: Mapped[str] = mapped_column(String(64), primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
 class SecurityCounter(Base):
     __tablename__ = "security_counters"
     key: Mapped[str] = mapped_column(String(64), primary_key=True)

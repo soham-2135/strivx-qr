@@ -15,7 +15,7 @@ from app.ip_risk import IPInfoPrivacy, RiskUnavailable, Signals, get_risk_provid
 from app.models import SecurityCounter, UsageDaily
 from app.providers.ai.factory import get_provider
 from app.providers.ai.fake import FakeProvider
-from app.security import client_ip
+from app.security import client_ip, digest
 
 
 class FakeRisk:
@@ -60,7 +60,9 @@ def test_default_vpn_and_shared_ip_burst_log_only(
         assert submit(admin_client, available_business).status_code == 200
     assert fake.calls == 3
     with Session(engine()) as session:
-        row = session.scalar(select(SecurityCounter))
+        row = session.get(
+            SecurityCounter, digest(f"generation:{available_business['id']}:testclient")
+        )
         assert row.count == 3 and len(row.key) == 64
 
 

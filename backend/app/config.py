@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     risk_outage_action: Literal["allow", "log_only", "challenge", "throttle"] = "log_only"
     risk_throttle_seconds: int = Field(default=5, ge=1, le=30)
     risk_reject_threshold: int = Field(default=30, ge=10)
+    customer_session_hours: int = Field(default=24, ge=1, le=48)
+    customer_session_window_seconds: int = Field(default=600, ge=30, le=3600)
+    customer_fresh_session_limit: int = Field(default=12, ge=1, le=10000)
+    customer_session_request_limit: int = Field(default=5, ge=1, le=10000)
+    customer_session_action: Literal["allow", "log_only", "challenge", "throttle"] = "log_only"
     session_idle_minutes: int = Field(default=30, ge=1, le=1440)
     session_absolute_hours: int = Field(default=12, ge=1, le=168)
     ai_max_attempts: int = Field(default=3, ge=1, le=3)
@@ -75,7 +80,7 @@ class Settings(BaseSettings):
         ):
             raise ValueError("IP risk detection requires a selected provider and its token")
         if (
-            "challenge" in {self.risk_action, self.risk_outage_action}
+            "challenge" in {self.risk_action, self.risk_outage_action, self.customer_session_action}
             and not self.turnstile_enabled
         ):
             raise ValueError("Challenge risk actions require configured Turnstile")

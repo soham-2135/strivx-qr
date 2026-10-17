@@ -4,7 +4,7 @@ import uuid
 from datetime import timedelta
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import Field
 from sqlalchemy import func, select
 from starlette.concurrency import run_in_threadpool
@@ -13,6 +13,7 @@ from app.abuse import check as check_risk
 from app.availability import available
 from app.business_service import topic_labels
 from app.config import settings
+from app.customer_sessions import check as check_customer_session
 from app.draft_service import generate
 from app.ip_risk import IPRiskProvider, get_risk_provider
 from app.limits import limiter
@@ -48,7 +49,7 @@ class GenerationInput(Input):
     turnstile_token: str = Field(default="", max_length=2048)
 
 
-def preflight(slug: str, payload: GenerationInput, session: DB, key: uuid.UUID) -> None:
+def preflight(slug: str, payload: GenerationInput, session: DB, key: uuid.UUID) -> uuid.UUID:
     if payload.website:
         raise HTTPException(422, "invalid_input")
     business = resolve(session, slug)
@@ -74,6 +75,7 @@ def preflight(slug: str, payload: GenerationInput, session: DB, key: uuid.UUID) 
             headers={"Retry-After": "2"} if previous.state == "pending" else None,
         )
     session.commit()
+    return business.id
 
 
 def finish(session: DB, business: Business, key: GenerationKey, success: bool) -> str | None:
@@ -210,6 +212,7 @@ async def drafts(
     slug: str,
     payload: GenerationInput,
     request: Request,
+    response: Response,
     session: DB,
     idempotency_key: Annotated[uuid.UUID, Header()],
     provider: Annotated[DraftProvider, Depends(get_provider)],
@@ -217,11 +220,16 @@ async def drafts(
 ) -> dict[str, Any]:
     # Synchronous database locks must not block the async loop that drives AI calls
     # and dependency rollback. Each session is used sequentially, never concurrently.
-    await run_in_threadpool(preflight, slug, payload, session, idempotency_key)
-    identifier = await run_in_threadpool(lambda: resolve(session, slug).id)
-    await run_in_threadpool(session.commit)
+    identifier = await run_in_threadpool(preflight, slug, payload, session, idempotency_key)
+    session_challenge = await run_in_threadpool(
+        check_customer_session, session, identifier, request, response
+    )
     challenge_needed = await check_risk(session, identifier, client_ip(request), risk_provider)
-    if challenge_needed or (settings().turnstile_enabled and settings().turnstile_mode == "always"):
+    if (
+        session_challenge
+        or challenge_needed
+        or (settings().turnstile_enabled and settings().turnstile_mode == "always")
+    ):
         await verify_challenge(payload.turnstile_token, session)
     business, key, provider_request = await run_in_threadpool(
         reserve, slug, payload, request, session, idempotency_key

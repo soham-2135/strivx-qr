@@ -1,0 +1,77 @@
+**********************
+Windows PowerShell transcript start
+Start time: 20261017150725
+Username: SOHAM\wizar
+RunAs User: SOHAM\wizar
+Configuration Name:
+Machine: SOHAM (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1 -Phase 6 -Batch2
+Process ID: 34296
+PSVersion: 5.1.26100.9549
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9549
+BuildVersion: 10.0.26100.9549
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\reports\batch-2-phase-6.txt
+> C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\backend\.venv\Scripts\python.exe scripts/batch2_backup.py 6
+{"at_utc": "20261017T093726759205Z", "phase": 6, "database": "strivx", "path": "C:\\Users\\wizar\\OneDrive\\Documents\\ChatGPT\\StrivX QR\\reports\\raw\\batch-2-phase-6-20261017T093726759205Z.dump", "bytes": 48365, "sha256": "448da86b46be2c6050cee9ec2aeca6823f23d5c7d21146551587050a16cafcbd", "archive_list_verified": true, "restore_instructions": "docs/BATCH_2_PHASE_1_AUDIT.md; restore into a new empty database using binary stdin, validate, then switch connection; preserve original DB and separately back up logos/secrets"}
+> uv run --project backend ruff check backend
+All checks passed!
+> uv run --project backend ruff format --check backend
+66 files already formatted
+> uv run --project backend mypy --config-file backend/pyproject.toml backend/app
+Success: no issues found in 40 source files
+> uv run --project backend ruff check --config backend/pyproject.toml scripts
+All checks passed!
+> uv run --project backend ruff format --config backend/pyproject.toml --check scripts
+10 files already formatted
+> uv run python ../scripts/migrate_test.py
+No new upgrade operations detected.
+PostgreSQL test migration upgrade/downgrade/upgrade and metadata check passed
+> uv run pytest -q
+........................................................................ [ 56%]
+............F..........................................                  [100%]
+================================== FAILURES ===================================
+________________ test_default_vpn_and_shared_ip_burst_log_only ________________
+
+admin_client = <starlette.testclient.TestClient object at 0x0000019B175749E0>
+available_business = {'public_slug': '7mcydu439e', 'name': 'Test business', 'category_id': '515ce172-6a48-4e3a-bc8d-c0838fe35c9c', 'google_review_url': 'https://search.google.com/local/writereview?placeid=TestPlace', ...}
+adapters = (<app.providers.ai.fake.FakeProvider object at 0x0000019B1741D460>, <fastapi.applications.FastAPI object at 0x0000019B7F247200>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000019B1741D3D0>
+
+    def test_default_vpn_and_shared_ip_burst_log_only(
+        admin_client, available_business, adapters, monkeypatch
+    ):
+        fake, app = adapters
+        app.dependency_overrides[get_risk_provider] = lambda: FakeRisk(
+            Signals(vpn=True, datacenter=True)
+        )
+        monkeypatch.setattr(settings(), "generation_ip_limit", 1)
+        for _ in range(3):
+            assert submit(admin_client, available_business).status_code == 200
+        assert fake.calls == 3
+        with Session(engine()) as session:
+            row = session.scalar(select(SecurityCounter))
+>           assert row.count == 3 and len(row.key) == 64
+E           assert (1 == 3)
+E            +  where 1 = <app.models.SecurityCounter object at 0x0000019B17537170>.count
+
+tests\test_ip_risk.py:64: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\wizar\OneDrive\Documents\ChatGPT\StrivX QR\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_ip_risk.py::test_default_vpn_and_shared_ip_burst_log_only
+1 failed, 126 passed, 1 warning in 71.74s (0:01:11)
+PS>TerminatingError(): "Failed: uv run pytest -q"
+**********************
+Windows PowerShell transcript end
+End time: 20261017150849
+**********************

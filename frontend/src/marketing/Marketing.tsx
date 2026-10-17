@@ -493,14 +493,18 @@ function Legal({
           </p>
           <h2>Cookies and retention</h2>
           <p>
-            Only internal administrators use a session cookie. Customers are not
-            tracked with analytics cookies or fingerprinting. Login-attempt
-            records are retained for 30 days, submission metadata for up to 24
-            hours and aggregate activity for 24 months. Audit records are
-            retained for at least 24 months. A scheduled operator cleanup
-            enforces configured retention; launch operations must confirm it is
-            scheduled. Financial-record retention and lawful exceptions require
-            review.
+            Administrators use an authentication session cookie. Customers use a
+            separate anonymous security cookie, normally for 24 hours, to detect
+            repeated fresh sessions and request bursts. It is not proof of a
+            unique person: clearing cookies, private browsing and changing
+            networks can bypass some signals. We do not use analytics cookies or
+            fingerprinting. Security counters normally expire after ten minutes.
+            Login-attempt records are retained for 30 days, submission metadata
+            for up to 24 hours and aggregate activity for 24 months. Audit
+            records are retained for at least 24 months. A scheduled operator
+            cleanup enforces configured retention; launch operations must
+            confirm it is scheduled. Financial-record retention and lawful
+            exceptions require review.
           </p>
           <h2>Requests and launch jurisdiction</h2>
           <p>
