@@ -221,7 +221,13 @@ export default function BillingPanel({
                 <tbody>
                   {payments.data.items.map((payment) => (
                     <tr key={payment.id}>
-                      <td>{new Date(payment.paid_at).toLocaleString()}</td>
+                      <td>
+                        {new Date(payment.paid_at).toLocaleString()}
+                        <br />
+                        <small>
+                          Payment ID: <code>{payment.id}</code>
+                        </small>
+                      </td>
                       <td>
                         {payment.amount_minor} {payment.currency}
                       </td>

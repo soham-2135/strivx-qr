@@ -89,3 +89,6 @@ Retain persistent local logo volume; on-demand QR bytes do not need object stora
 ## Batch 2 Phase 9 decisions
 
 Keep existing workflow, pin verified official action commits and default future primary branch main (no remote exists yet). Do not add automatic SSH deployment without real repository/host trust; manual controlled VPS release is documented. CI needs only ephemeral test credentials and mocks. Keep local app runtime versions; action runtime Node 24 is independent. Bound Docker logs and disable nginx access logs to avoid unnecessary source-IP retention.
+# Batch 2 phase 10 — referral pilot
+
+Super-admin only, disabled/unconfigured by default, manual business onboarding and external subscription-credit application. Configurable integer-paise policy snapshots; no permanent reward amount seeded. Require credit-covering verified payments after attribution, an external receipt reference and operator distinct-business checks. Immutable signed ledger with explicit grant/application/reversal and payment-void integration; already applied reversals require manual recovery. Referral links carry only a bounded code into manual onboarding, with no public signup or automatic attribution. See REFERRALS.md for eligibility and remaining manual verification.

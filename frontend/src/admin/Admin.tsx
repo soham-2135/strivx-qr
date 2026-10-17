@@ -5,6 +5,7 @@ import Plans from "./Plans";
 import BillingPanel from "./BillingPanel";
 import UsagePanel from "./UsagePanel";
 import Sectors from "./Sectors";
+import Referrals from "./Referrals";
 import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, message, setCSRF } from "../api";
@@ -189,6 +190,9 @@ export default function Admin() {
           <Link to="/admin/businesses">Businesses</Link>
           <Link to="/admin/sectors">Sectors</Link>
           {identity.role === "super_admin" && (
+            <Link to="/admin/referrals">Referrals</Link>
+          )}
+          {identity.role === "super_admin" && (
             <Link to="/admin/plans">Plans</Link>
           )}
           {identity.role === "super_admin" && (
@@ -223,6 +227,9 @@ export default function Admin() {
           <Route index element={<Dashboard />} />
           <Route path="businesses" element={<Businesses />} />
           <Route path="sectors" element={<Sectors />} />
+          {identity.role === "super_admin" && (
+            <Route path="referrals" element={<Referrals />} />
+          )}
           <Route path="plans" element={<Plans />} />
           <Route path="new" element={<BusinessEditor />} />
           <Route

@@ -51,6 +51,24 @@ export function message(error: unknown): string {
       live_suggestions_unconfigured:
         "Live sector suggestions are not configured. You can enter and review settings manually.",
       permission_denied: "Your role does not permit this action.",
+      referral_pilot_disabled: "Enable and configure the referral pilot first.",
+      referrer_not_eligible:
+        "The referrer needs an active business and a valid active subscription.",
+      invalid_or_self_referral:
+        "Check the referral code and choose a different business.",
+      referral_already_attributed:
+        "This business already has a referral attribution.",
+      referral_requires_new_onboarding:
+        "Attribute the referral before this business has a verified payment.",
+      referral_not_eligible:
+        "Check the referral status and both businesses’ active subscriptions.",
+      referral_payment_not_eligible:
+        "Choose this business’s verified payment, paid after attribution, meeting the saved minimum and carrying an external receipt reference.",
+      referral_payment_already_used:
+        "This external receipt has already qualified a referral.",
+      referral_payment_conflict:
+        "This referral already qualified against a different payment.",
+      referral_not_granted: "Only a granted credit can be marked applied.",
       cannot_verify_own_payment:
         "Ask a different super-admin to verify your payment entry.",
       void_requires_reason: "Provide a reason before voiding this payment.",

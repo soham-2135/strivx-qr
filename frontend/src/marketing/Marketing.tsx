@@ -54,6 +54,10 @@ export default function Marketing() {
     queryFn: () => api<{ key: string; label: string }[]>("/public/categories"),
   });
   const location = useLocation();
+  const referralValue = new URLSearchParams(location.search).get("ref") ?? "";
+  const referralCode = /^[A-Za-z0-9_-]{12,24}$/.test(referralValue)
+    ? referralValue
+    : "";
   const brand = config.data?.brand ?? "StrivX";
   const legal =
     location.pathname === "/privacy" || location.pathname === "/terms";
@@ -384,13 +388,20 @@ export default function Marketing() {
               ) : config.data?.contact_email ? (
                 <a
                   className="button"
-                  href={`mailto:${config.data.contact_email}`}
+                  href={`mailto:${config.data.contact_email}${referralCode ? `?subject=${encodeURIComponent(`Business onboarding referral ${referralCode}`)}` : ""}`}
                 >
                   Email {config.data.contact_email} ↗
                 </a>
               ) : (
                 <p className="notice">
                   The onboarding contact email has not been configured yet.
+                </p>
+              )}
+              {referralCode && (
+                <p>
+                  Business referral code: <code>{referralCode}</code>. Share
+                  this with our onboarding team before payment. Eligibility is
+                  checked manually; visiting this link does not grant a reward.
                 </p>
               )}
             </div>

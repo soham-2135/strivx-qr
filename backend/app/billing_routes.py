@@ -257,6 +257,10 @@ def payment_action(
             "sole_super_admin_override": warning,
         },
     )
+    if action == "void":
+        from app.referral_service import reverse_payment
+
+        reverse_payment(session, row.id, user, request, payload.reason)
     return dump(row)
 
 

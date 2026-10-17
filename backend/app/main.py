@@ -156,6 +156,9 @@ def create_app() -> FastAPI:
     from app.sector_routes import router as sector_router
 
     app.include_router(sector_router)
+    from app.referral_routes import router as referral_router
+
+    app.include_router(referral_router)
 
     return app
 

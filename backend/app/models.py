@@ -233,6 +233,64 @@ class ChallengeToken(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
 
 
+class ReferralPolicy(Base):
+    __tablename__ = "referral_policy"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    credit_minor: Mapped[int] = mapped_column(BigInteger)
+    minimum_payment_minor: Mapped[int] = mapped_column(BigInteger)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    __table_args__ = (
+        CheckConstraint(
+            "id = 1 AND credit_minor > 0 AND minimum_payment_minor >= credit_minor AND version > 0"
+        ),
+    )
+
+
+class ReferralCode(Entity, Base):
+    __tablename__ = "referral_codes"
+    business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"), unique=True)
+    code: Mapped[str] = mapped_column(String(24), unique=True)
+
+
+class Referral(Entity, Base):
+    __tablename__ = "referrals"
+    referrer_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"))
+    referred_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"), unique=True)
+    code_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("referral_codes.id"))
+    credit_minor: Mapped[int] = mapped_column(BigInteger)
+    minimum_payment_minor: Mapped[int] = mapped_column(BigInteger)
+    policy_version: Mapped[int] = mapped_column(Integer)
+    state: Mapped[str] = mapped_column(String(20), default="attributed")
+    qualifying_payment_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("payments.id"), unique=True
+    )
+    payment_hmac: Mapped[str | None] = mapped_column(String(64), unique=True)
+    identity_check: Mapped[str] = mapped_column(String(300))
+    __table_args__ = (
+        CheckConstraint(
+            "referrer_id != referred_id AND credit_minor > 0 AND minimum_payment_minor >= credit_minor"
+        ),
+        CheckConstraint("state IN ('attributed','granted','applied','cancelled','reversed')"),
+    )
+
+
+class ReferralCredit(Entity, Base):
+    __tablename__ = "referral_credits"
+    referral_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("referrals.id"))
+    business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"))
+    kind: Mapped[str] = mapped_column(String(12))
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    actor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    reference: Mapped[str] = mapped_column(String(300))
+    __table_args__ = (
+        UniqueConstraint("referral_id", "kind"),
+        CheckConstraint(
+            "(kind = 'grant' AND amount_minor > 0) OR (kind IN ('apply','reverse') AND amount_minor < 0)"
+        ),
+    )
+
+
 class Payment(Entity, Base):
     __tablename__ = "payments"
     business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"), index=True)
