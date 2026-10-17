@@ -27,6 +27,8 @@ def public_config() -> dict[str, Any]:
         "ai_provider": config.ai_provider,
         "development_provider": config.ai_provider == "fake",
         "public_base_url": config.public_base_url,
+        "turnstile_enabled": config.turnstile_enabled,
+        "turnstile_site_key": config.turnstile_site_key if config.turnstile_enabled else "",
     }
 
 
@@ -100,6 +102,10 @@ def landing(slug: str, request: Request, session: DB) -> Any:
         "topics": topic_labels(session, business.id),
         "language": business.language,
         "google_review_url": business.google_review_url,
+        "turnstile": {
+            "enabled": settings().turnstile_enabled,
+            "site_key": settings().turnstile_site_key if settings().turnstile_enabled else "",
+        },
     }
 
 

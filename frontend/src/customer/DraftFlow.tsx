@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError, message } from "../api";
 import { Alert } from "../ui";
 import type { PublicBusiness } from "./Customer";
+import Turnstile from "./Turnstile";
 
 interface Draft {
   style: string;
@@ -30,6 +31,9 @@ export default function DraftFlow({
   const [copied, setCopied] = useState("");
   const [fallback, setFallback] = useState(false);
   const [wait, setWait] = useState(0);
+  const [token, setToken] = useState("");
+  const [challengeReset, setChallengeReset] = useState(0);
+  const challengeEnabled = business.turnstile?.enabled ?? false;
   const controller = useRef<AbortController | null>(null);
   const request = useRef<{ key: string; body: string } | null>(null);
   const editors = useRef<(HTMLTextAreaElement | null)[]>([]);
@@ -40,13 +44,27 @@ export default function DraftFlow({
   }, [wait]);
   useEffect(() => () => controller.current?.abort(), []);
   async function generate(fresh = false) {
-    if (!rating || pending) return;
+    if (!rating || pending || (challengeEnabled && !token)) return;
     setError("");
     setCopied("");
     setPending(true);
-    const body = JSON.stringify({ rating, topics, notes, name, website });
-    if (fresh || request.current?.body !== body)
-      request.current = { key: crypto.randomUUID(), body };
+    const logicalBody = JSON.stringify({
+      rating,
+      topics,
+      notes,
+      name,
+      website,
+    });
+    if (fresh || request.current?.body !== logicalBody)
+      request.current = { key: crypto.randomUUID(), body: logicalBody };
+    const body = JSON.stringify({
+      rating,
+      topics,
+      notes,
+      name,
+      website,
+      turnstile_token: token,
+    });
     controller.current = new AbortController();
     const timeout = setTimeout(() => controller.current?.abort(), 35000);
     try {
@@ -67,6 +85,9 @@ export default function DraftFlow({
       else if (cause instanceof ApiError) {
         const messages: Record<string, string> = {
           rate_limited: "Please pause before trying again.",
+          challenge_required: "Complete the security check before generating.",
+          challenge_failed:
+            "The security check expired or could not be verified. Complete a fresh check and try again.",
           monthly_cap_reached:
             "This business has reached its monthly drafting limit.",
           global_daily_cap_reached:
@@ -92,6 +113,8 @@ export default function DraftFlow({
         setWait(Math.min(3600, cause.retryAfter));
       } else setError(message(cause));
     } finally {
+      setToken("");
+      setChallengeReset((value) => value + 1);
       clearTimeout(timeout);
       setPending(false);
     }
@@ -218,7 +241,18 @@ export default function DraftFlow({
                 />
               </label>
             </div>
-            <button disabled={pending || !rating || wait > 0}>
+            {challengeEnabled && (
+              <Turnstile
+                siteKey={business.turnstile!.site_key}
+                onToken={setToken}
+                reset={challengeReset}
+              />
+            )}
+            <button
+              disabled={
+                pending || !rating || wait > 0 || (challengeEnabled && !token)
+              }
+            >
               {pending
                 ? "Writing three suggestions…"
                 : wait > 0
@@ -240,7 +274,7 @@ export default function DraftFlow({
               <button
                 type="button"
                 className="secondary"
-                disabled={wait > 0}
+                disabled={wait > 0 || (challengeEnabled && !token)}
                 onClick={() => void generate(true)}
               >
                 Start a new generation
@@ -313,6 +347,13 @@ export default function DraftFlow({
           </div>
           <div className="panel">
             <h3>Your words are ready when you are.</h3>
+            {challengeEnabled && (
+              <Turnstile
+                siteKey={business.turnstile!.site_key}
+                onToken={setToken}
+                reset={challengeReset}
+              />
+            )}
             <div className="actions">
               <button
                 disabled={!result.drafts[selected]?.text.trim()}
@@ -353,7 +394,7 @@ export default function DraftFlow({
             </p>
             <button
               className="secondary"
-              disabled={pending || wait > 0}
+              disabled={pending || wait > 0 || (challengeEnabled && !token)}
               onClick={() => void generate(true)}
             >
               {pending

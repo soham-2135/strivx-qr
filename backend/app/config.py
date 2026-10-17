@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     ai_model: str = "openai/gpt-oss-20b"
     groq_api_key: SecretStr = SecretStr("")
     openai_api_key: SecretStr = SecretStr("")
+    turnstile_enabled: bool = False
+    turnstile_site_key: str = ""
+    turnstile_secret_key: SecretStr = SecretStr("")
     session_idle_minutes: int = Field(default=30, ge=1, le=1440)
     session_absolute_hours: int = Field(default=12, ge=1, le=168)
     ai_max_attempts: int = Field(default=3, ge=1, le=3)
@@ -56,6 +59,15 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def secure(self) -> Self:
         from cryptography.fernet import Fernet
+
+        if self.turnstile_enabled:
+            if not self.turnstile_site_key or not self.turnstile_secret_key.get_secret_value():
+                raise ValueError("Enabled Turnstile requires site and secret keys")
+            if self.app_env == "production" and (
+                self.turnstile_site_key.startswith(("1x", "2x", "3x"))
+                or self.turnstile_secret_key.get_secret_value().startswith(("1x", "2x", "3x"))
+            ):
+                raise ValueError("Turnstile test keys are forbidden in production")
 
         if self.global_daily_generation_limit is None:
             if self.app_env == "production":

@@ -30,6 +30,7 @@ from app.quotas import reserve as reserve_daily
 from app.quotas import reset_seconds, settle
 from app.schemas import Input
 from app.security import DB, client_ip, digest
+from app.turnstile import verify as verify_challenge
 from app.usage import increment
 
 router = APIRouter(prefix="/api/v1/public")
@@ -42,6 +43,29 @@ class GenerationInput(Input):
     notes: str = Field(default="", max_length=500)
     name: str = Field(default="", max_length=60)
     website: str = Field(default="", max_length=100)
+    turnstile_token: str = Field(default="", max_length=2048)
+
+
+def preflight(slug: str, payload: GenerationInput, session: DB, key: uuid.UUID) -> None:
+    if payload.website:
+        raise HTTPException(422, "invalid_input")
+    business = resolve(session, slug)
+    if not available(session, business):
+        raise HTTPException(410, "business_unavailable")
+    previous = session.get(GenerationKey, (business.id, key))
+    if previous:
+        fingerprint = digest(payload.model_dump_json(exclude={"turnstile_token"}))
+        if previous.request_hmac != fingerprint:
+            raise HTTPException(409, "idempotency_conflict")
+        raise HTTPException(
+            409,
+            "generation_in_progress"
+            if previous.state == "pending"
+            else "already_completed"
+            if previous.state == "succeeded"
+            else "generation_failed",
+        )
+    session.commit()
 
 
 def finish(session: DB, business: Business, key: GenerationKey, success: bool) -> str | None:
@@ -101,7 +125,7 @@ def reserve(
     )
     if not available(session, business):
         raise HTTPException(410, "business_unavailable")
-    fingerprint = digest(payload.model_dump_json())
+    fingerprint = digest(payload.model_dump_json(exclude={"turnstile_token"}))
     previous = session.get(GenerationKey, (business.id, idempotency_key))
     if previous:
         if previous.request_hmac != fingerprint:
@@ -189,6 +213,9 @@ async def drafts(
 ) -> dict[str, Any]:
     # Synchronous database locks must not block the async loop that drives AI calls
     # and dependency rollback. Each session is used sequentially, never concurrently.
+    if settings().turnstile_enabled:
+        await run_in_threadpool(preflight, slug, payload, session, idempotency_key)
+        await verify_challenge(payload.turnstile_token, session)
     business, key, provider_request = await run_in_threadpool(
         reserve, slug, payload, request, session, idempotency_key
     )

@@ -467,6 +467,14 @@ function Legal({
             represented that account-level zero-retention settings are already
             enabled.
           </p>
+          <h2>Security checks</h2>
+          <p>
+            When enabled, Cloudflare Turnstile processes browser security
+            signals to verify generation requests. Tokens are single-use; we
+            retain only keyed token hashes for up to ten minutes. Notes and
+            drafts are not sent to the challenge service. Protection requires
+            server configuration and successful verification.
+          </p>
           <h2>Operational and administrative records</h2>
           <p>
             We keep aggregate page-visit and generation counts, content-free

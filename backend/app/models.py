@@ -199,6 +199,12 @@ class BusinessDailyQuota(Base):
     )
 
 
+class ChallengeToken(Base):
+    __tablename__ = "challenge_tokens"
+    token_hmac: Mapped[str] = mapped_column(String(64), primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
 class Payment(Entity, Base):
     __tablename__ = "payments"
     business_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("businesses.id"), index=True)

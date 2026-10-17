@@ -65,3 +65,7 @@ Approval received 2026-10-17. OpenAI REST adapter uses the existing httpx depend
 ## Batch 2 Phase 3 decisions
 
 Daily success quota is independent of existing monthly attempts and conservative provider-call reservations. Keep monthly UTC calendar resets, including annual plans. Success slots include pending reservations for concurrency safety; failures release only success slots. Daily fairness default 50 must be below global capacity (development global 100; production explicit). No environment-file overwrite. A small lifespan reconciliation timer replaces the need for a queue; DB terminal transitions are shared/idempotent. Cross-midnight successes charge completion day, or are withheld if its quota is full. See BATCH_2_PROGRESS.md for full semantics and rollout requirements.
+
+## Batch 2 Phase 4 decisions
+
+Turnstile is opt-in, disabled until configured; server policy is authoritative. Strict hostname/action/time checks, durable short-lived HMAC replay claims and fresh-widget resets protect generation before quotas/AI. Token hashes expire after ten minutes. Siteverify gets no customer notes or IP parameter. Exact Cloudflare CSP origins are allowed; privacy copy now discloses conditional security processing. No real Turnstile protection is claimed without production keys/hostname acceptance.

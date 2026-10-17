@@ -8,6 +8,7 @@ from app.models import (
     Audit,
     Business,
     BusinessDailyQuota,
+    ChallengeToken,
     GenerationKey,
     GlobalBudget,
     LoginAttempt,
@@ -51,6 +52,7 @@ def cleanup(session: Session) -> dict[str, int]:
         increment(session, key.business_id, "generation_failures", key.attempt_date)
         recovered += 1
     session.flush()
+    session.execute(delete(ChallengeToken).where(ChallengeToken.expires_at <= current))
     session.execute(
         delete(LoginAttempt).where(LoginAttempt.created_at < current - timedelta(days=30))
     )

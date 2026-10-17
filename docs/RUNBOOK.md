@@ -118,3 +118,7 @@ REQUIRES REVIEW BY A QUALIFIED LAWYER BEFORE LAUNCH: Privacy Policy and Terms. S
 ## Batch 2 quota rollout
 
 Back up DB and drain old backend workers before migration batch2_daily_quotas; do not mix old/new accounting workers. Set production GLOBAL_DAILY_GENERATION_LIMIT explicitly and BUSINESS_DAILY_GENERATION_LIMIT below it (development defaults 100/50; minimum global capacity 2). GLOBAL_DAILY_CALL_LIMIT remains a distinct conservative provider-call guard. Restart to change trusted env caps; monitor admin today metrics and content-free ai_attempt logs. Stale reservations reconcile every minute after a two-minute lease; inspect reconciliation_failed logs and use cleanup CLI if needed. Daily reset 00:00 UTC/05:30 IST; monthly attempts reset on UTC calendar month. Roll back images only to schema-compatible releases; never remove quota history to restore capacity.
+
+## Turnstile setup
+
+After backed-up migration batch2_challenges, register the permanent customer hostname in Cloudflare Turnstile, set TURNSTILE_SITE_KEY and private TURNSTILE_SECRET_KEY, then TURNSTILE_ENABLED=true and restart. Never use production test keys or commit secrets. The server expects action draft, exact PUBLIC_BASE_URL hostname and fresh tokens. Check a real challenge, expiry, replay and network failure on that host; automated tests use mocks only. CSP configs already allow the exact Cloudflare origin. Keep keys separate per environment; clock synchronization matters. Disabled mode makes no protection claim.

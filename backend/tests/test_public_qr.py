@@ -66,6 +66,7 @@ def test_public_contract_and_unavailable(admin_client, available_business):
             "topics",
             "language",
             "google_review_url",
+            "turnstile",
         }
         assert response.headers["cache-control"] == "no-store"
         with Session(engine()) as session:

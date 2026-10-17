@@ -5,6 +5,7 @@ import { api, ApiError, message } from "../api";
 import DraftFlow from "./DraftFlow";
 
 export interface PublicBusiness {
+  turnstile?: { enabled: boolean; site_key: string };
   name: string;
   category: string;
   logo_url: string | null;
