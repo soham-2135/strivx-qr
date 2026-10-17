@@ -85,3 +85,7 @@ Custom sectors are internal-admin data, not new code branches or owner self-serv
 ## Batch 2 Phase 8 decisions
 
 Retain persistent local logo volume; on-demand QR bytes do not need object storage. Do not add a memory/S3 selector, boto3 or R2 account merely to satisfy optional infrastructure. No memory production backend exists. Document unsupported S3 settings and future migration requirements in STORAGE.md. Keep off-host backup/restore as a production gate.
+
+## Batch 2 Phase 9 decisions
+
+Keep existing workflow, pin verified official action commits and default future primary branch main (no remote exists yet). Do not add automatic SSH deployment without real repository/host trust; manual controlled VPS release is documented. CI needs only ephemeral test credentials and mocks. Keep local app runtime versions; action runtime Node 24 is independent. Bound Docker logs and disable nginx access logs to avoid unnecessary source-IP retention.

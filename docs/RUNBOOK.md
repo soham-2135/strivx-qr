@@ -138,3 +138,7 @@ Apply backed-up migration batch2_custom_sectors. In admin Sectors, enter a name/
 ## Storage deployment check
 
 See STORAGE.md. Confirm the persistent logos named volume is mounted at /data/logos before serving customers; back it up separately and never remove volumes during image rollback. No S3/R2 settings or memory backend are implemented. Existing private backup tooling includes logos; the actual VPS schedule and off-host recovery still require operator verification.
+
+## Batch 2 CI and releases
+
+See CI_DEPLOYMENT.md and the intentionally incomplete .env.production.example. GitHub workflow validation passed locally; remote execution requires pushing a repository and setting the actual primary branch/protection. No automatic deploy secrets/job exist. Release only tested immutable quota-aware image pairs; back up/drain/migrate/check before traffic. Never roll back to quota-unaware V1 images after batch-2 accounting starts and never downgrade away financial history.

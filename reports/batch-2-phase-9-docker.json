@@ -1,0 +1,19 @@
+{
+  "command": "docker compose build backend frontend",
+  "exit_code": 0,
+  "actual_output": [
+    "Image strivxqr-frontend Built",
+    "Image strivxqr-backend Built"
+  ],
+  "images": [
+    {
+      "image": "strivxqr-backend:latest",
+      "id": "sha256:d32ba45c5bfb30479de4e1c258ffb42bb72f4cb2efe6db5c51aee198c77e34b4"
+    },
+    {
+      "image": "strivxqr-frontend:latest",
+      "id": "sha256:210f61e7d82d3e6850c666990c030a5ebc2f7696b041bde46c0b0269e82fa9e6"
+    }
+  ],
+  "started_or_migrated_application": false
+}

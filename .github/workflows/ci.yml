@@ -1,11 +1,21 @@
 name: verify
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
         env:
           POSTGRES_USER: test
           POSTGRES_PASSWORD: ephemeral-ci-only
@@ -15,17 +25,25 @@ jobs:
     env:
       APP_ENV: test
       AI_PROVIDER: fake
+      TURNSTILE_ENABLED: 'false'
+      IP_RISK_ENABLED: 'false'
+      IP_RISK_PROVIDER: none
+      GLOBAL_DAILY_GENERATION_LIMIT: '100'
+      BUSINESS_DAILY_GENERATION_LIMIT: '50'
+      LOGO_DIRECTORY: /tmp/strivx-ci-logos
       DATABASE_URL: postgresql+psycopg://test:ephemeral-ci-only@localhost:5432/strivx_test
       SESSION_SECRET: ephemeral-ci-session-key-with-no-production-use
       TOTP_ENCRYPTION_KEY: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@v6
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+          version: '0.9.30'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
           cache: npm
@@ -38,9 +56,7 @@ jobs:
       - run: uv run --project backend mypy --config-file backend/pyproject.toml backend/app
       - working-directory: backend
         run: |
-          uv run alembic upgrade head
-          uv run alembic downgrade base
-          uv run alembic upgrade head
+          uv run python ../scripts/migrate_test.py
           uv run pytest -q
           uv build
       - run: uv run --project backend pip-audit --disable-pip --no-deps --requirement <(uv export --project backend --no-dev --no-hashes --no-emit-project)
@@ -55,4 +71,8 @@ jobs:
           npm audit --audit-level=high
           npx playwright install --with-deps chromium
           npm run e2e
+      - name: Build Docker application images without production configuration
+        run: |
+          docker build -t strivx-backend-ci ./backend
+          docker build -t strivx-frontend-ci ./frontend
       - run: docker run --rm --mount "type=bind,source=$PWD,target=/repo,readonly" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --redact --no-banner

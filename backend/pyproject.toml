@@ -9,7 +9,7 @@ dependencies = [
   "pillow>=11", "qrcode>=8,<9", "groq>=0.20,<2", "httpx>=0.28,<1"
 ]
 [dependency-groups]
-dev = ["pytest>=8,<10", "ruff>=0.11", "mypy>=1.15", "opencv-python-headless>=4.11", "pip-audit>=2.8", "types-qrcode", "build>=1.2"]
+dev = ["pytest>=8,<10", "ruff>=0.11", "mypy>=1.15", "opencv-python-headless>=4.11", "pip-audit>=2.8", "types-qrcode", "build>=1.2", "pyyaml>=6,<7"]
 [build-system]
 requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"

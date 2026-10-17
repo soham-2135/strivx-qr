@@ -1,0 +1,8 @@
+{
+  "environment": "local built Vite preview, isolated FakeProvider backend",
+  "viewport": "360x800",
+  "latency_ms": 150,
+  "download_bytes_per_second": 200000,
+  "cpu_throttle": 4,
+  "interactive_ms": 2472
+}

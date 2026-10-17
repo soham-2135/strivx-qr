@@ -1,5 +1,11 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 services:
   db:
+    logging: *default-logging
     image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-strivx}
@@ -15,6 +21,7 @@ services:
       timeout: 3s
       retries: 20
   backend:
+    logging: *default-logging
     build: ./backend
     env_file: .env
     environment:
@@ -31,6 +38,7 @@ services:
       timeout: 5s
       retries: 10
   frontend:
+    logging: *default-logging
     build: ./frontend
     ports:
       - "127.0.0.1:${HTTP_PORT:-18080}:8080"
