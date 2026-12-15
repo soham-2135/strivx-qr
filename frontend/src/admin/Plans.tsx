@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, message } from "../api";
 import { Alert, Empty } from "../ui";
+import { inr } from "../money";
 export interface Plan {
   id: string;
   name: string;
@@ -22,7 +23,10 @@ export default function Plans() {
   return (
     <>
       <h1>Plans</h1>
-      <p>Prices are integer paise. Published plans appear on the website.</p>
+      <p>
+        Enter prices in integer paise: ₹500 = 50,000 paise. Published plans
+        appear on the website. Displayed prices are rupees.
+      </p>
       <PlanForm
         key={edit?.id ?? "new"}
         initial={edit}
@@ -48,7 +52,7 @@ export default function Plans() {
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Price (paise)</th>
+                <th>Price (INR)</th>
                 <th>Monthly cap</th>
                 <th>Published</th>
                 <th />
@@ -59,7 +63,7 @@ export default function Plans() {
                 <tr key={plan.id}>
                   <td>{plan.name}</td>
                   <td>
-                    {plan.price_minor} INR / {plan.billing_period}
+                    {inr(plan.price_minor)} / {plan.billing_period}
                   </td>
                   <td>{plan.monthly_draft_cap}</td>
                   <td>{plan.published ? "Yes" : "No"}</td>

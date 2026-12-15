@@ -1,0 +1,10 @@
+{
+  "at_utc": "20261017T102720086169Z",
+  "phase": 11,
+  "database": "strivx",
+  "path": "C:\\Users\\wizar\\OneDrive\\Documents\\ChatGPT\\StrivX QR\\reports\\raw\\batch-2-phase-11-20261017T102720086169Z.dump",
+  "bytes": 48365,
+  "sha256": "dd7955c9dafb1a8afffb19fe529031045522db4ed7c5797d4725f93716e6f294",
+  "archive_list_verified": true,
+  "restore_instructions": "docs/BATCH_2_PHASE_1_AUDIT.md; restore into a new empty database using binary stdin, validate, then switch connection; preserve original DB and separately back up logos/secrets"
+}

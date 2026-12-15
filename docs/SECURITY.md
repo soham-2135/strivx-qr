@@ -1,5 +1,7 @@
 # Security review, 2026-10-16
 
+Batch 2 update, 2026-10-17: shared PostgreSQL success reservations/fairness and terminal-state cleanup, strict selected-provider configuration and sanitized cost telemetry, optional fresh/replay-checked Turnstile, documented IPinfo adapter with exact-proxy trust, log-only anonymous-session signals, reviewed untrusted sector guidance and super-admin-only immutable referral accounting are covered by automated tests. Final production model IDs reject blank/whitespace. Secret scans use a single exact historical prose-finding exclusion, regression-tested; no broad path/rule exclusions. See REPORT.md for current evidence and limits. Live external protection, real-host TLS/proxy/cookies, least-privilege DB, monitoring, legal review and a compatible current-image rollback are still acceptance work. This is not an independent penetration test.
+
 Basic OWASP Top 10 walkthrough of the implemented V1, supported by local tests and runtime checks. This is not an independent penetration test or a claim of production security. Remote TLS/proxy/host and provider organization controls remain founder/operator gates.
 
 | Area | Evidence/control | Remaining limit or action |

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, message } from "../api";
 import { Alert } from "../ui";
+import { inr as money } from "../money";
 
 interface Policy {
   enabled: boolean;
@@ -17,10 +18,6 @@ interface Referral {
   credit_minor: number;
   available_credit_minor: number;
 }
-const money = (paise: number) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
-    paise / 100,
-  );
 
 export default function Referrals() {
   const cache = useQueryClient();

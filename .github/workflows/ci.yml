@@ -75,4 +75,4 @@ jobs:
         run: |
           docker build -t strivx-backend-ci ./backend
           docker build -t strivx-frontend-ci ./frontend
-      - run: docker run --rm --mount "type=bind,source=$PWD,target=/repo,readonly" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --redact --no-banner
+      - run: docker run --rm --mount "type=bind,source=$PWD,target=/repo,readonly" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --redact --no-banner --gitleaks-ignore-path /repo/.gitleaksignore

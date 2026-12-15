@@ -1,0 +1,22 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 45,
+  "EndLine": 45,
+  "StartColumn": 227,
+  "EndColumn": 259,
+  "Match": "keyed scope hashes, REDACTED ",
+  "Secret": "REDACTED",
+  "File": "docs/BATCH_2_PROGRESS.md",
+  "SymlinkFile": "",
+  "Commit": "4206a194215e4e6be9a2a4836e48bf79f81fea0c",
+  "Entropy": 3.5849626,
+  "Author": "Codex",
+  "Email": "sohampujari-inft@atharvacoe.ac.in",
+  "Date": "2026-10-17T09:35:20Z",
+  "Message": "phase 5: add optional IP risk and shared soft abuse controls",
+  "Tags": [],
+  "Fingerprint": "4206a194215e4e6be9a2a4836e48bf79f81fea0c:docs/BATCH_2_PROGRESS.md:generic-api-key:45"
+ }
+]

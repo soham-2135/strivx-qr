@@ -1,0 +1,103 @@
+{
+  "at_utc": "2026-10-17T10:29:19.922838+00:00",
+  "environment": "local Docker HTTP; not remote TLS/mobile acceptance",
+  "configuration": {
+    "environment": "development",
+    "provider": "groq",
+    "model": "openai/gpt-oss-20b",
+    "global_limit": 100,
+    "business_limit": 50,
+    "turnstile": false,
+    "risk_enabled": false,
+    "session_action": "log_only"
+  },
+  "process_uids": {
+    "backend": 10001,
+    "frontend": 101
+  },
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "security_headers": true
+    },
+    {
+      "path": "/healthz",
+      "status": 200,
+      "security_headers": true
+    },
+    {
+      "path": "/readyz",
+      "status": 200,
+      "security_headers": true
+    },
+    {
+      "path": "/api/v1/public/config",
+      "status": 200,
+      "security_headers": true
+    },
+    {
+      "path": "/api/v1/public/plans",
+      "status": 200,
+      "security_headers": true
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "security_headers": true
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "security_headers": true
+    },
+    {
+      "path": "/r/unknown234",
+      "status": 200,
+      "security_headers": true
+    },
+    {
+      "path": "/api/v1/public/r/unknown234",
+      "status": 404,
+      "security_headers": true
+    },
+    {
+      "path": "/api/v1/admin/businesses",
+      "status": 401,
+      "security_headers": true
+    },
+    {
+      "path": "/api/v1/admin/referrals",
+      "status": 401,
+      "security_headers": true
+    }
+  ],
+  "actual_business_qr_checks": [
+    {
+      "slug": "nstpkr6bvx",
+      "png_roundtrip": true,
+      "svg": true,
+      "local_customer_api_status": 200
+    },
+    {
+      "slug": "d5bzr7ybuu",
+      "png_roundtrip": true,
+      "svg": true,
+      "local_customer_api_status": 200
+    },
+    {
+      "slug": "4jngsxwyx9",
+      "png_roundtrip": true,
+      "svg": true,
+      "local_customer_api_status": 200
+    },
+    {
+      "slug": "34qz8yz6vx",
+      "png_roundtrip": true,
+      "svg": true,
+      "local_customer_api_status": 200
+    }
+  ],
+  "ai_calls": 0,
+  "result": "PASS"
+}

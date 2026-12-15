@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import httpx
 import pytest
-from groq import APIStatusError
+from groq import APIConnectionError, APIStatusError, APITimeoutError
 
 from app.config import Settings, settings
 from app.draft_service import generate
@@ -128,3 +128,56 @@ def test_success_telemetry_no_customer_text(caplog):
     assert len(asyncio.run(generate(FakeProvider(), request())).drafts) == 3
     assert '"outcome": "success"' in caplog.text and "PRIVATE_NOTES" not in caplog.text
     assert settings().ai_provider == "fake"
+
+
+@pytest.mark.parametrize("timeout", [True, False])
+def test_groq_ambiguous_network_failure_not_retried(timeout, monkeypatch, caplog):
+    caplog.set_level(logging.INFO)
+    adapter = GroqProvider(Settings(groq_api_key="synthetic"))
+    error = (
+        APITimeoutError(request=httpx.Request("POST", "https://api.example.test"))
+        if timeout
+        else APIConnectionError(request=httpx.Request("POST", "https://api.example.test"))
+    )
+    mock = AsyncMock(side_effect=error)
+    monkeypatch.setattr(adapter.client.chat.completions, "create", mock)
+    with pytest.raises(
+        ProviderError, match="provider_timeout" if timeout else "provider_connection"
+    ):
+        asyncio.run(generate(adapter, request()))
+    assert mock.call_count == 1 and "PRIVATE_NOTES" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "choices",
+    [
+        [],
+        [SimpleNamespace(finish_reason="length", message=SimpleNamespace(content="{}"))],
+        [SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content=None))],
+    ],
+)
+def test_groq_rejects_incomplete_output(choices, monkeypatch):
+    adapter = GroqProvider(Settings(groq_api_key="synthetic"))
+    monkeypatch.setattr(
+        adapter.client.chat.completions,
+        "create",
+        AsyncMock(return_value=SimpleNamespace(choices=choices)),
+    )
+    with pytest.raises(ProviderError, match="invalid_output"):
+        asyncio.run(adapter.generate(request(), timeout=1))
+
+
+@pytest.mark.parametrize("cancelled", [True, False])
+def test_cancelled_or_unexpected_attempt_telemetry_sanitized(cancelled, caplog):
+    caplog.set_level(logging.INFO)
+    fake = FakeProvider()
+    fake.generate = AsyncMock(
+        side_effect=asyncio.CancelledError() if cancelled else RuntimeError("PRIVATE_PROVIDER_BODY")
+    )
+    with pytest.raises(asyncio.CancelledError if cancelled else ProviderError):
+        asyncio.run(generate(fake, request()))
+    assert fake.generate.call_count == 1
+    assert (
+        '"outcome": "cancelled"' if cancelled else '"outcome": "provider_failed"'
+    ) in caplog.text
+    assert "PRIVATE" not in caplog.text

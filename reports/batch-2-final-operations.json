@@ -1,0 +1,52 @@
+{
+  "at_utc": "2026-10-17T10:32:50.949277+00:00",
+  "commands": [
+    {
+      "command": [
+        "reports/raw/tools/actionlint.exe",
+        "-color",
+        ".github/workflows/ci.yml"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "config",
+        "--quiet"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "image",
+        "inspect",
+        "strivxqr-backend:batch2-final",
+        "strivxqr-frontend:batch2-final",
+        "--format",
+        "{{.RepoTags}} {{.Id}}"
+      ],
+      "exit_code": 0,
+      "stdout": "[strivxqr-backend:batch2-final strivxqr-backend:latest] sha256:bb00fe7f1cbd0e9d613e29ff56d60ec28ca0eaa7401216b018ff4b6567bb637e\n[strivxqr-frontend:batch2-final strivxqr-frontend:latest] sha256:0344f265b422b15319c3a28a6e2aed2220e5a4c65161d853cecde3fdd0112228\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "compose",
+        "ps",
+        "--format",
+        "table {{.Service}}\t{{.State}}"
+      ],
+      "exit_code": 0,
+      "stdout": "SERVICE    STATE\nbackend    running\ndb         running\nfrontend   running\n",
+      "stderr": ""
+    }
+  ]
+}

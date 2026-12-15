@@ -6,6 +6,8 @@ No credentials in command arguments/output. The dump stays in ignored reports/ra
 # Imports of the app must follow the explicit workspace bootstrap.
 # ruff: noqa: E402
 
+import argparse
+import hashlib
 import json
 import os
 import re
@@ -20,6 +22,11 @@ from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.engine import make_url
 
 ROOT = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "--batch2", action="store_true", help="Write batch-2 evidence without overwriting V1"
+)
+arguments = parser.parse_args()
 sys.path.insert(0, str(ROOT / "backend"))
 os.chdir(ROOT)
 from app.models import Base
@@ -50,6 +57,17 @@ def snapshot(url):
                 table.name: conn.scalar(select(func.count()).select_from(table))
                 for table in Base.metadata.sorted_tables
             }
+            hashes = {
+                table.name: hashlib.sha256(
+                    "\n".join(
+                        sorted(
+                            json.dumps(list(row), default=str, ensure_ascii=False)
+                            for row in conn.execute(select(table))
+                        )
+                    ).encode()
+                ).hexdigest()
+                for table in Base.metadata.sorted_tables
+            }
             triggers = (
                 conn.execute(
                     text("SELECT tgname FROM pg_trigger WHERE NOT tgisinternal ORDER BY tgname")
@@ -58,7 +76,12 @@ def snapshot(url):
                 .all()
             )
             revision = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-            return {"counts": counts, "triggers": triggers, "migration_head": revision}
+            return {
+                "counts": counts,
+                "row_sha256": hashes,
+                "triggers": triggers,
+                "migration_head": revision,
+            }
     finally:
         engine.dispose()
 
@@ -98,5 +121,9 @@ finally:
     if created:
         run("dropdb", "-U", user, scratch)
 report["scratch_dropped"] = True
-(ROOT / "reports/backup-restore.json").write_text(json.dumps(report, indent=2) + "\n")
+(
+    ROOT
+    / "reports"
+    / ("batch-2-backup-restore.json" if arguments.batch2 else "backup-restore.json")
+).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 print(json.dumps(report, indent=2))

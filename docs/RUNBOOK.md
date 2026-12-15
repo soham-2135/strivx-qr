@@ -142,3 +142,11 @@ See STORAGE.md. Confirm the persistent logos named volume is mounted at /data/lo
 ## Batch 2 CI and releases
 
 See CI_DEPLOYMENT.md and the intentionally incomplete .env.production.example. GitHub workflow validation passed locally; remote execution requires pushing a repository and setting the actual primary branch/protection. No automatic deploy secrets/job exist. Release only tested immutable quota-aware image pairs; back up/drain/migrate/check before traffic. Never roll back to quota-unaware V1 images after batch-2 accounting starts and never downgrade away financial history.
+
+## Referral pilot operations
+
+See REFERRALS.md. Only a super-admin may enable/configure the pilot, issue subscriber codes, attribute before payment and explicitly grant after verified external payment. Amounts are paise; ₹500 is 50,000 paise. Check earlier financial entries manually if the old display caused confusion; this release does not change stored values. Confirm actual credit application externally before marking applied. Record refunds externally and void qualifying payments; an applied reward reversal needs manual recovery. Do not connect incentives to customer reviews.
+
+## Local release evidence helpers
+
+`scripts/batch2_release_check.py migrate` is a one-time local V1-to-batch-2 drill: it stops application writes, refuses pending generations or an unexpected baseline revision, takes DB/logo backups, applies additive migrations through the freshly built Docker backend and checks original core row hashes. It is not a generic production migration runner. `scripts/backup_restore_drill.py --batch2` makes a fresh private dump, restores into a unique scratch DB, compares row hashes/counts/triggers/head and drops only that scratch DB; run with writes stopped. `scripts/batch2_release_check.py smoke` checks local HTTP without invoking AI. The old V1 rollback drill refuses batch-2 schemas. Use compatible image pairs and CI_DEPLOYMENT.md on the VPS; never delete volumes or downgrade accounting tables.

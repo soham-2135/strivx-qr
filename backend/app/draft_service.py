@@ -71,6 +71,11 @@ async def generate(provider: DraftProvider, request: DraftRequest) -> Drafts:
             failure = ProviderError("provider_timeout")
         except ProviderError as exc:
             failure = exc
+        except asyncio.CancelledError:
+            record_attempt(started, "cancelled", raw)
+            raise
+        except Exception:
+            failure = ProviderError("provider_failed")
         record_attempt(started, failure.code, raw)
         if not failure.transient and failure.code != "invalid_output":
             raise failure

@@ -1,5 +1,9 @@
 # Concepts introduced in Phase 0
 
+Batch 2: a QR scan, generation request, provider call and individual draft are different units. A successful request returns three drafts; scanning does not consume generation allowance. Monthly accepted attempts include failures; daily success counters do not. A pending database reservation holds capacity before network work; a terminal transition charges or releases once, with stale recovery after a crash. UTC daily reset is 05:30 IST; monthly attempts use UTC calendar months, not subscription anniversaries.
+
+A challenge verifies a short-lived token, while an anonymous cookie is only a weak continuity signal. Neither proves a unique human. Shared mobile IPs make soft responses important. A referral receipt claim plus immutable ledger prevents duplicate software awards, but a human must still verify distinct businesses, bank receipts, actual credit application and refunds. Tests cannot establish legal compliance, AI factual quality or live provider-account protection.
+
 Phase 1 update: the foundations are implemented. Health means the process can answer; readiness additionally opens PostgreSQL. A lockfile records exact installed versions. The phase verifier captures real command output, stopping on a failure. Later-phase behavior is still described as proposed until its own report records verification.
 
 Phase 2: a password challenge is a restricted session, not dashboard access. Completing TOTP rotates the cookie into a full session. The browser also sends a CSRF token for changes. Failed sign-ins are recorded persistently even though the request is denied. Business destinations require manual verification; the server validates syntax without visiting a potentially hostile URL.

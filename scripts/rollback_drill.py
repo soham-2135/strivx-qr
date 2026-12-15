@@ -7,7 +7,23 @@ import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
+from dotenv import dotenv_values
+from sqlalchemy import create_engine, text
+
 ROOT = Path(__file__).resolve().parents[1]
+
+# These historical V1 images lack the batch-2 quota and payment-reversal hooks.
+# Never let this old drill silently run against a newer accounting schema.
+guard_engine = create_engine(dotenv_values(ROOT / ".env")["DATABASE_URL"])
+try:
+    with guard_engine.connect() as connection:
+        revision = connection.scalar(text("SELECT version_num FROM alembic_version"))
+        if str(revision).startswith("batch2_"):
+            raise SystemExit(
+                "Historical V1 rollback drill forbidden on batch-2 schema; use a compatible tested image pair per docs/CI_DEPLOYMENT.md"
+            )
+finally:
+    guard_engine.dispose()
 override = ROOT / "reports/raw/rollback.yml"
 override.parent.mkdir(parents=True, exist_ok=True)
 

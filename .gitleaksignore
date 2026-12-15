@@ -1,0 +1,3 @@
+# Reviewed false positive: documentation phrase "keyed scope hashes, count/expiry".
+# Exact historical finding only; no secret value, path-wide or rule-wide exclusion.
+4206a194215e4e6be9a2a4836e48bf79f81fea0c:docs/BATCH_2_PROGRESS.md:generic-api-key:45

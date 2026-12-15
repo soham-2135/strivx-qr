@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, message } from "../api";
 import { Alert, ConfirmButton, Empty } from "../ui";
 import type { Plan } from "./Plans";
+import { inr } from "../money";
 interface Subscription {
   plan_id: string;
   status: string;
@@ -212,7 +213,7 @@ export default function BillingPanel({
                 <thead>
                   <tr>
                     <th>Date</th>
-                    <th>Amount (paise)</th>
+                    <th>Amount (INR)</th>
                     <th>Method / reference</th>
                     <th>Status</th>
                     <th>Actions</th>
@@ -228,9 +229,7 @@ export default function BillingPanel({
                           Payment ID: <code>{payment.id}</code>
                         </small>
                       </td>
-                      <td>
-                        {payment.amount_minor} {payment.currency}
-                      </td>
+                      <td>{inr(payment.amount_minor)}</td>
                       <td>
                         {payment.method}
                         <br />

@@ -53,6 +53,25 @@ def test_cookie_is_reused_and_cannot_authenticate_admin(available_business, fake
     assert fake.calls == 2
 
 
+def test_production_cookie_uses_host_secure_scope(available_business, fake, monkeypatch):
+    from app.main import app
+
+    monkeypatch.setattr(settings(), "app_env", "production")
+    with TestClient(app, base_url="https://testserver") as client:
+        response = client.get(f"/api/v1/public/r/{available_business['public_slug']}")
+        cookie = response.headers["set-cookie"]
+        assert cookie.startswith("__Host-customer_session=")
+        assert "Secure" in cookie and "HttpOnly" in cookie and "Path=/" in cookie
+        assert "Domain=" not in cookie and "SameSite=lax" in cookie
+        raw = client.cookies.get(name())
+        assert raw
+        assert (
+            client.get(f"/api/v1/public/r/{available_business['public_slug']}").status_code == 200
+        )
+        assert client.cookies.get(name()) == raw
+    assert fake.calls == 0
+
+
 def test_cookie_resets_trigger_soft_throttle_before_ai(available_business, fake, monkeypatch):
     from app.main import app
 

@@ -45,6 +45,11 @@ def test_production_configuration_fails_without_exposing_values():
         {"public_base_url": "https://reviews.business.co.in/path"},
         {"allowed_origins": ["http://localhost:5173"]},
         {"session_secret": "x" * 40},
+        {"ai_model": ""},
+        {"ai_model": " "},
+        {"ai_model": "openai/groq-specific-name"},
+        {"ai_provider": "groq"},
+        {"openai_api_key": ""},
     ]:
         with pytest.raises(ValidationError):
             Settings(**(valid | changes))

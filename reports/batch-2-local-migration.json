@@ -1,0 +1,139 @@
+{
+  "at_utc": "2026-10-17T10:27:26.086783+00:00",
+  "environment": "local Docker development",
+  "before_head": "payment_invariants",
+  "after_head": "batch2_referrals",
+  "core_records_identical": true,
+  "matching_original_columns": {
+    "businesses": [
+      "public_slug",
+      "name",
+      "category_id",
+      "google_review_url",
+      "google_url_verified",
+      "status",
+      "logo_key",
+      "accent_colour",
+      "language",
+      "archived_at",
+      "id",
+      "created_at"
+    ],
+    "categories": [
+      "key",
+      "label",
+      "id",
+      "created_at"
+    ],
+    "category_default_topics": [
+      "category_id",
+      "label",
+      "position",
+      "id",
+      "created_at"
+    ],
+    "business_topics": [
+      "business_id",
+      "label",
+      "position",
+      "id",
+      "created_at"
+    ],
+    "business_memberships": [
+      "user_id",
+      "business_id",
+      "role"
+    ],
+    "plans": [
+      "name",
+      "price_minor",
+      "currency",
+      "billing_period",
+      "monthly_draft_cap",
+      "published",
+      "id",
+      "created_at"
+    ],
+    "subscriptions": [
+      "business_id",
+      "plan_id",
+      "status",
+      "valid_from",
+      "valid_until",
+      "grace_days",
+      "id",
+      "created_at"
+    ],
+    "payments": [
+      "business_id",
+      "plan_id",
+      "amount_minor",
+      "currency",
+      "paid_at",
+      "method",
+      "external_reference",
+      "notes",
+      "status",
+      "recorded_by",
+      "verified_by",
+      "verified_at",
+      "void_reason",
+      "id",
+      "created_at"
+    ],
+    "users": [
+      "email",
+      "password_hash",
+      "role",
+      "active",
+      "totp_secret",
+      "totp_confirmed",
+      "totp_last_step",
+      "id",
+      "created_at"
+    ]
+  },
+  "matching_core_records": {
+    "businesses": {
+      "rows": 4,
+      "sha256": "edb5087fd08bcb311965c60da2649c6fa9d0be6a6385e666dd73b14f5869f191"
+    },
+    "categories": {
+      "rows": 5,
+      "sha256": "3f5478ad06ea4fd1b067fb4a4ec02cd205ba005d12525ebb069c5ed719bac81b"
+    },
+    "category_default_topics": {
+      "rows": 26,
+      "sha256": "7cee4a15e4165ce382ba47788d31ba82b2dd17790614edc1e6754b14d70f273f"
+    },
+    "business_topics": {
+      "rows": 24,
+      "sha256": "85e3122c96c5c2478cf612f91470138fd8e570ad4d25d58062b05e648c4ef07c"
+    },
+    "business_memberships": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "plans": {
+      "rows": 4,
+      "sha256": "52dbc1c9a7277da9dc31beec8df6d14346d31f3f29715256d15d127806dec3ef"
+    },
+    "subscriptions": {
+      "rows": 4,
+      "sha256": "8807bb800ec43fd6fe7217b68458c34c1f9ad2683b1dffd8dae24d9ee75c9874"
+    },
+    "payments": {
+      "rows": 6,
+      "sha256": "ac94ff055121f735bdec45843ad8242e201ed025077578fc178aba1c2ca722f0"
+    },
+    "users": {
+      "rows": 1,
+      "sha256": "35ebdc1752c12fe03559c73c47519a6a440ea543db7d6258ae7d5bc088ad671a"
+    }
+  },
+  "logo_backup_bytes": 1536,
+  "logo_backup_sha256": "ef20413d0bce6f477e2f1d94fb80e96c8f271be5c5716dfc15e2f6b7f2d9a30f",
+  "alembic_stdout": "",
+  "referral_pilot": "unconfigured; disabled",
+  "result": "PASS"
+}

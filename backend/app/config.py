@@ -20,7 +20,9 @@ class Settings(BaseSettings):
     session_secret: SecretStr
     totp_encryption_key: SecretStr
     ai_provider: Literal["groq", "openai", "fake"] = "groq"
-    ai_model: str = "openai/gpt-oss-20b"
+    ai_model: str = Field(
+        default="openai/gpt-oss-20b", min_length=1, max_length=200, pattern=r"^\S+$"
+    )
     groq_api_key: SecretStr = SecretStr("")
     openai_api_key: SecretStr = SecretStr("")
     turnstile_enabled: bool = False

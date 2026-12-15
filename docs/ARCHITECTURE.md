@@ -1,5 +1,7 @@
 # Implemented architecture
 
+Batch 2 referral foundation: `referral_policy`, `referral_codes`, `referrals`, `referral_credits`; all APIs require SuperAdmin plus existing mutation guards. Lock businesses in UUID order, then payment, then referral for qualification; payment void locks payment before referral too. Unique payment and normalized receipt HMAC claims, advisory receipt lock and immutable signed ledger prevent duplicate awards. Human identity/receipt checks and external credit application remain manual. No review metrics participate in eligibility. See REFERRALS.md and REPORT.md for exact rollout/accounting limits.
+
 
 
 Batch-2 audit, 2026-10-17: the architecture described here is the V1 baseline, not a claim that planned batch-2 features exist. The current provider factory supports Groq/Fake only; the global budget counts reserved provider calls, and database sessions belong to administrators. OpenAI, success-based daily quotas/fairness, Turnstile, anonymous-session risk controls, sector authoring and referrals await the audit approval. See [Phase 1 audit](BATCH_2_PHASE_1_AUDIT.md). No application/schema changes were made during the audit.
